@@ -4,6 +4,16 @@ Todas as mudanças relevantes deste projeto devem ser registradas neste arquivo.
 
 O formato segue, de forma simples, a ideia de "Keep a Changelog" e versionamento semântico quando aplicável.
 
+## [2.0.4](https://github.com/oliveiraD4vi/nbr-17225-guard/compare/v2.0.3...v2.0.4) (2026-12-02)
+
+
+### Fixed
+
+* **botoes:** aponta botão sem nome no 5.8.3 e semântica ausente no 5.8.1 ([dea82b5](https://github.com/oliveiraD4vi/nbr-17225-guard/commit/dea82b514887cf7396548862db05719720a57e05)), closes [#28](https://github.com/oliveiraD4vi/nbr-17225-guard/issues/28)
+* **catalogo:** corrige o nível WCAG de oito itens conforme a norma ([9d01fe0](https://github.com/oliveiraD4vi/nbr-17225-guard/commit/9d01fe0ff6b73fcef3396f19e9fc9555119bfa64)), closes [#28](https://github.com/oliveiraD4vi/nbr-17225-guard/issues/28)
+* **regioes:** aceita role="main" como semântica da região principal ([fa463c5](https://github.com/oliveiraD4vi/nbr-17225-guard/commit/fa463c5add1965e9c9b46d7005fea88766784aec)), closes [#28](https://github.com/oliveiraD4vi/nbr-17225-guard/issues/28)
+* **tabelas:** exige scope só quando a associação de cabeçalhos é ambígua ([4b2b85c](https://github.com/oliveiraD4vi/nbr-17225-guard/commit/4b2b85c91d20f12591d69dec2293ff9ec415ea65)), closes [#28](https://github.com/oliveiraD4vi/nbr-17225-guard/issues/28)
+
 ## [2.0.3](https://github.com/oliveiraD4vi/nbr-17225-guard/compare/v2.0.2...v2.0.3) (2026-11-27)
 
 
