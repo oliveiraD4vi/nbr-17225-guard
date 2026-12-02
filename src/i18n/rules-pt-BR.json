@@ -791,9 +791,12 @@
       "missingMessage": "Tabela de dados sem células de cabeçalho <th>.",
       "missingSuggestion": "Adicione cabeçalhos de coluna ou linha usando <th>.",
       "missingRemediation": "<table>\n  <tr><th scope=\"col\">Nome</th></tr>\n</table>",
-      "associationMessage": "Cabeçalho de tabela sem scope ou id para associação explícita.",
-      "associationSuggestion": "Defina scope=\"col\" ou \"row\" ou use id com headers nas células.",
-      "associationRemediation": "<th scope=\"col\">Tempo</th>"
+      "associationMessage": "A tabela tem cabeçalhos em mais de uma linha ou coluna, mesclados ou entre os dados, e este cabeçalho não tem scope nem id para ser associado às células.",
+      "associationSuggestion": "Defina scope=\"col\", \"row\", \"colgroup\" ou \"rowgroup\", ou dê um id ao cabeçalho e referencie-o no atributo headers das células.",
+      "associationRemediation": "<th scope=\"col\">Tempo</th>",
+      "headersReferenceMessage": "O atributo headers desta célula aponta para ids que não são cabeçalhos da tabela: {{ids}}.",
+      "headersReferenceSuggestion": "Use em headers apenas ids de células <th> da mesma tabela.",
+      "headersReferenceRemediation": "<th id=\"dia\">Dia</th>\n<td headers=\"dia\">Segunda</td>"
     },
     "tableCaption": {
       "name": "Título de tabela associado",

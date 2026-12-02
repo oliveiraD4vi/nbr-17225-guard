@@ -34,6 +34,48 @@ export const tableSemanticRule: Rule = {
   },
 }
 
+interface CellSlot {
+  cell: HTMLTableCellElement
+  row: number
+  column: number
+}
+
+/** Places each cell of the table's own rows on the table grid, honouring row and column spans. */
+function getCellSlots(table: HTMLTableElement): CellSlot[] {
+  const occupied = new Set<string>()
+  const slots: CellSlot[] = []
+
+  Array.from(table.rows).forEach((tableRow, row) => {
+    let column = 0
+    Array.from(tableRow.cells).forEach((cell) => {
+      while (occupied.has(`${row}:${column}`)) column += 1
+      slots.push({ cell, row, column })
+      const rowSpan = Math.max(cell.rowSpan, 1)
+      const colSpan = Math.max(cell.colSpan, 1)
+      for (let rowOffset = 0; rowOffset < rowSpan; rowOffset += 1) {
+        for (let columnOffset = 0; columnOffset < colSpan; columnOffset += 1) {
+          occupied.add(`${row + rowOffset}:${column + columnOffset}`)
+        }
+      }
+      column += colSpan
+    })
+  })
+
+  return slots
+}
+
+/**
+ * The HTML table algorithm already associates a header cell in a first row or first column that
+ * holds no data cells. Any other header (another header row or column, a spanning header or one
+ * among the data) needs scope, or an id referenced by headers, to be associated unambiguously.
+ */
+function isInferableHeader(slot: CellSlot, dataRows: Set<number>, dataColumns: Set<number>) {
+  const spansCells = slot.cell.rowSpan > 1 || slot.cell.colSpan > 1
+  const inHeaderRow = slot.row === 0 && !dataRows.has(0)
+  const inHeaderColumn = slot.column === 0 && !dataColumns.has(0)
+  return !spansCells && (inHeaderRow || inHeaderColumn)
+}
+
 export const tableHeadersRule: Rule = {
   id: 'table-headers',
   nbrReference: '5.6.3',
@@ -46,11 +88,12 @@ export const tableHeadersRule: Rule = {
     const violations: Violation[] = []
 
     document.querySelectorAll<HTMLTableElement>('table').forEach((table) => {
-      const cells = table.querySelectorAll('td')
-      if (cells.length === 0) return
+      const slots = getCellSlots(table)
+      const dataSlots = slots.filter((slot) => slot.cell.tagName === 'TD')
+      if (dataSlots.length === 0) return
 
-      const headers = table.querySelectorAll('th')
-      if (headers.length === 0) {
+      const headerSlots = slots.filter((slot) => slot.cell.tagName === 'TH')
+      if (headerSlots.length === 0) {
         violations.push(
           createViolation(tableHeadersRule, {
             element: table,
@@ -63,19 +106,56 @@ export const tableHeadersRule: Rule = {
         return
       }
 
-      headers.forEach((header) => {
-        if (!header.getAttribute('scope') && !header.getAttribute('id')) {
-          violations.push(
-            createViolation(tableHeadersRule, {
-              element: header as HTMLElement,
-              message: t('rules.tables.tableHeaders.associationMessage'),
-              suggestion: t('rules.tables.tableHeaders.associationSuggestion'),
-              remediationAdvice: t('rules.tables.tableHeaders.associationRemediation'),
-              customIdPrefix: 'table-scope',
-            }),
-          )
+      const dataRows = new Set<number>()
+      const dataColumns = new Set<number>()
+      dataSlots.forEach(({ cell, row, column }) => {
+        for (let offset = 0; offset < Math.max(cell.rowSpan, 1); offset += 1) {
+          dataRows.add(row + offset)
+        }
+        for (let offset = 0; offset < Math.max(cell.colSpan, 1); offset += 1) {
+          dataColumns.add(column + offset)
         }
       })
+
+      const needsExplicitAssociation = headerSlots.some(
+        (slot) => !isInferableHeader(slot, dataRows, dataColumns),
+      )
+      if (needsExplicitAssociation) {
+        headerSlots
+          .filter(({ cell }) => !cell.getAttribute('scope') && !cell.id)
+          .forEach(({ cell }) => {
+            violations.push(
+              createViolation(tableHeadersRule, {
+                element: cell,
+                message: t('rules.tables.tableHeaders.associationMessage'),
+                suggestion: t('rules.tables.tableHeaders.associationSuggestion'),
+                remediationAdvice: t('rules.tables.tableHeaders.associationRemediation'),
+                customIdPrefix: 'table-scope',
+              }),
+            )
+          })
+      }
+
+      const headerIds = new Set(headerSlots.map(({ cell }) => cell.id).filter(Boolean))
+      slots
+        .filter(({ cell }) => cell.hasAttribute('headers'))
+        .forEach(({ cell }) => {
+          const missingIds = (cell.getAttribute('headers') ?? '')
+            .split(/\s+/)
+            .filter((id) => id && !headerIds.has(id))
+          if (missingIds.length === 0) return
+          violations.push(
+            createViolation(tableHeadersRule, {
+              element: cell,
+              message: t('rules.tables.tableHeaders.headersReferenceMessage', {
+                ids: missingIds.join(', '),
+              }),
+              suggestion: t('rules.tables.tableHeaders.headersReferenceSuggestion'),
+              remediationAdvice: t('rules.tables.tableHeaders.headersReferenceRemediation'),
+              customIdPrefix: 'table-headers-reference',
+            }),
+          )
+        })
     })
 
     return violations
