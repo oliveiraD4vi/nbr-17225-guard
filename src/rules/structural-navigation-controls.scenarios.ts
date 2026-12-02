@@ -125,6 +125,22 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
         expected: 'pass',
       },
       { name: 'vague button', html: '<button>Ok</button>', expected: 'review' },
+      {
+        // "Enviar" names the action, so the button's function is clear.
+        name: 'form button labelled Enviar',
+        html: '<form><input aria-label="E-mail"><button>Enviar</button></form>',
+        expected: 'pass',
+      },
+      {
+        name: 'icon button without a name',
+        html: '<button><svg aria-hidden="true" width="16" height="16"></svg></button>',
+        expected: 'finding',
+      },
+      {
+        name: 'input button without a value',
+        html: '<input type="button">',
+        expected: 'finding',
+      },
     ],
   ],
   [

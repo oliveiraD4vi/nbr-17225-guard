@@ -9,16 +9,37 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
   [
     buttonSemanticRule,
     [
-      { name: 'button with text', html: '<button>Salvar</button>', expected: 'pass' },
+      { name: 'native button', html: '<button>Salvar</button>', expected: 'pass' },
       {
-        name: 'input button with a value',
-        html: '<input type="submit" value="Enviar">',
+        name: 'div with the button role',
+        html: '<div role="button" tabindex="0">Salvar</div>',
         expected: 'pass',
       },
       {
-        name: 'icon button without a name',
-        html: '<button><svg aria-hidden="true" width="16" height="16"></svg></button>',
-        expected: 'finding',
+        name: 'div styled as a button',
+        html: '<div class="btn btn-primary">Salvar</div>',
+        expected: 'review',
+      },
+      {
+        name: 'span with its own pointer cursor',
+        html: '<span style="cursor: pointer">Fechar</span>',
+        expected: 'review',
+      },
+      {
+        name: 'text inside a link inherits the pointer cursor',
+        html: '<a href="/inicio"><span>Início</span></a>',
+        expected: 'pass',
+      },
+      {
+        name: 'wrapper around native buttons',
+        html: '<div class="btn-group" style="cursor: pointer"><button>Anterior</button><button>Próximo</button></div>',
+        expected: 'pass',
+      },
+      {
+        // Elements with inline handlers or tabindex are reported by 5.13.12.
+        name: 'styled div with a click handler',
+        html: '<div class="btn" onclick="void 0">Salvar</div>',
+        expected: 'pass',
       },
     ],
   ],

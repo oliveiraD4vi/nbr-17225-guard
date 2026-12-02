@@ -49,7 +49,7 @@ const requirements = [
   ['5.7.13', 'Alternativas para localizacao', 'A', 'Semi-Automatizavel'],
   ['5.7.15', 'Navegacao consistente', 'AA', 'Semi-Automatizavel'],
   ['5.7.16', 'Ajuda consistente', 'A', 'Semi-Automatizavel'],
-  ['5.8.1', 'Semantica de botao', 'A', 'Totalmente Automatizavel'],
+  ['5.8.1', 'Semantica de botao', 'A', 'Semi-Automatizavel'],
   ['5.8.2', 'Uso de botoes', 'A', 'Semi-Automatizavel'],
   ['5.8.3', 'Proposito do botao', 'A', 'Semi-Automatizavel'],
   ['5.8.5', 'Identificacao consistente em conjunto de paginas', 'AA', 'Semi-Automatizavel'],

@@ -2,6 +2,7 @@ import { t } from '@/i18n'
 import type { Rule, Violation } from '@/types'
 import { getAccessibleName } from '@/utils/accessible-name'
 import { createViolation } from '@/utils/violation-factory'
+import { isElementVisible } from '@/utils/visibility'
 
 function createWarnings(
   rule: Rule,
@@ -265,26 +266,47 @@ export const buttonPurposeRule: Rule = {
   nbrReference: '5.8.3',
   name: t('rules.structureNavigationControls.buttonPurpose.name'),
   description: t('rules.structureNavigationControls.buttonPurpose.description'),
-  severity: 'warning',
+  severity: 'error',
   wcagLevel: 'A',
   category: 'Semi-Automatizável',
+  // A missing name is an automatic finding, so the rule also runs in audits without human review;
+  // a vague name is only a candidate for review.
+  verificationMode: 'automatic',
   check: async () => {
-    const vagueTexts = ['ok', 'ir', 'enviar', 'clique', 'mais']
-    return createWarnings(
-      buttonPurposeRule,
-      Array.from(
-        document.querySelectorAll<HTMLElement>(
-          'button, [role="button"], input[type="button"], input[type="submit"]',
-        ),
-      ).filter((element) => vagueTexts.includes(getAccessibleName(element).trim().toLowerCase())),
-      (element) =>
-        t('rules.structureNavigationControls.buttonPurpose.message', {
-          name: getAccessibleName(element),
+    const vagueNames = ['ok', 'ir', 'clique', 'mais']
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        'button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]',
+      ),
+    ).filter(isElementVisible)
+
+    return buttons.flatMap((button) => {
+      const name = getAccessibleName(button).trim()
+      if (!name) {
+        return [
+          createViolation(buttonPurposeRule, {
+            element: button,
+            message: t('rules.structureNavigationControls.buttonPurpose.missingNameMessage'),
+            suggestion: t('rules.structureNavigationControls.buttonPurpose.missingNameSuggestion'),
+            remediationAdvice: t(
+              'rules.structureNavigationControls.buttonPurpose.missingNameRemediation',
+            ),
+            customIdPrefix: 'button-name',
+          }),
+        ]
+      }
+      if (!vagueNames.includes(name.toLocaleLowerCase('pt-BR'))) return []
+      return [
+        createViolation(buttonPurposeRule, {
+          element: button,
+          message: t('rules.structureNavigationControls.buttonPurpose.message', { name }),
+          suggestion: t('rules.structureNavigationControls.buttonPurpose.suggestion'),
+          remediationAdvice: t('rules.structureNavigationControls.buttonPurpose.remediation'),
+          customIdPrefix: 'button-purpose',
+          requiresHumanReview: true,
         }),
-      t('rules.structureNavigationControls.buttonPurpose.suggestion'),
-      t('rules.structureNavigationControls.buttonPurpose.remediation'),
-      'button-purpose',
-    )
+      ]
+    })
   },
 }
 

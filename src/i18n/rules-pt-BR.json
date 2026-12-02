@@ -28,10 +28,12 @@
   "controls": {
     "buttonSemantic": {
       "name": "Semântica de botão",
-      "description": "Botões e controles de ação devem possuir semântica e nome acessível",
-      "message": "Controle com comportamento de botão sem nome acessível.",
-      "suggestion": "Forneça texto visível, value ou aria-label descritivo.",
-      "remediation": "<button aria-label=\"Salvar alterações\">Salvar</button>"
+      "description": "Botões devem possuir semântica determinada programaticamente",
+      "message": "Elemento <{{tag}}> com aparência de botão sem semântica de botão.",
+      "suggestion": "Se o elemento aciona uma função, use <button> ou adicione role=\"button\", foco por teclado e acionamento por Enter e Espaço.",
+      "remediation": "<button type=\"button\">Salvar</button>",
+      "evidence": "Elemento <{{tag}}> com classe de botão ou cursor de ponteiro próprio, sem papel nem elemento nativo de controle.",
+      "reviewQuestion": "Este elemento aciona uma função? Se sim, ele precisa de semântica de botão."
     },
     "targetSize": {
       "name": "Área de acionamento mínima",
@@ -110,7 +112,10 @@
       "description": "Botões devem comunicar claramente o que fazem",
       "message": "Botão \"{{name}}\" pode não indicar propósito suficiente.",
       "suggestion": "Use rótulos que descrevam a ação final.",
-      "remediation": "<button>Baixar relatório em CSV</button>"
+      "remediation": "<button>Baixar relatório em CSV</button>",
+      "missingNameMessage": "Botão sem texto, texto alternativo ou nome acessível que indique sua função.",
+      "missingNameSuggestion": "Forneça texto visível, value ou aria-label que descreva a ação.",
+      "missingNameRemediation": "<button aria-label=\"Fechar aviso\"><svg aria-hidden=\"true\"></svg></button>"
     },
     "buttonConsistency": {
       "name": "Identificação consistente em conjunto de páginas",

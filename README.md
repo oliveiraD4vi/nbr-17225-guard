@@ -25,8 +25,8 @@ O catálogo tem 146 itens revisados contra a referência pública da ABNT NBR 17
 | ------------------------- | ---------: |
 | Requisitos normativos     |         96 |
 | Recomendações normativas  |         50 |
-| Totalmente automatizáveis |         46 |
-| Semi-automatizáveis       |         77 |
+| Totalmente automatizáveis |         45 |
+| Semi-automatizáveis       |         78 |
 | Não automatizáveis        |         23 |
 
 A classificação entre requisito e recomendação vem da própria norma, não do nível WCAG nem da severidade técnica. Uma regra pode produzir uma conclusão automática, um candidato assistido ou um roteiro manual, então a quantidade de regras não indica conformidade. `pnpm verify:rules` confere o motor contra o catálogo.
