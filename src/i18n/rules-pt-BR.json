@@ -701,10 +701,7 @@
       "description": "A página deve expor regiões principais com semântica adequada",
       "missingMessage": "A página não possui uma região principal identificável.",
       "missingSuggestion": "Adicione um elemento <main> ou role=\"main\" para o conteúdo principal.",
-      "missingRemediation": "<main>Conteúdo principal</main>",
-      "roleMessage": "Região principal foi criada com role em vez de elemento semântico.",
-      "roleSuggestion": "Prefira usar <main> para a região principal.",
-      "roleRemediation": "<main>Conteúdo principal</main>"
+      "missingRemediation": "<main>Conteúdo principal</main>"
     },
     "uniqueRegionIdentification": {
       "name": "Regiões identificadas unicamente",
