@@ -258,7 +258,7 @@ export const buttonSemanticRule: Rule = {
         const tag = element.tagName.toLowerCase()
         return createViolation(buttonSemanticRule, {
           element,
-          message: t('rules.controls.buttonSemantic.message', { tag }),
+          message: t('rules.controls.buttonSemantic.message'),
           suggestion: t('rules.controls.buttonSemantic.suggestion'),
           remediationAdvice: t('rules.controls.buttonSemantic.remediation'),
           customIdPrefix: 'button-semantic',

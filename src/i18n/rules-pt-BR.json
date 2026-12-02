@@ -29,7 +29,7 @@
     "buttonSemantic": {
       "name": "Semântica de botão",
       "description": "Botões devem possuir semântica determinada programaticamente",
-      "message": "Elemento <{{tag}}> com aparência de botão sem semântica de botão.",
+      "message": "Elemento com aparência de botão sem semântica de botão.",
       "suggestion": "Se o elemento aciona uma função, use <button> ou adicione role=\"button\", foco por teclado e acionamento por Enter e Espaço.",
       "remediation": "<button type=\"button\">Salvar</button>",
       "evidence": "Elemento <{{tag}}> com classe de botão ou cursor de ponteiro próprio, sem papel nem elemento nativo de controle.",
