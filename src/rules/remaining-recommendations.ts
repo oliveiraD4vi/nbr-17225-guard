@@ -768,9 +768,7 @@ export const inactivityRecommendationRule: Rule = {
   check: async () =>
     assistedCandidate(
       inactivityRecommendationRule,
-      firstVisible(
-        'meta[http-equiv="refresh" i], [data-timeout], [data-session-timeout], [role="timer"]',
-      ),
+      firstVisible('[data-timeout], [data-session-timeout], [role="timer"]'),
       t('rules.recommendations.inactivity.evidence'),
       t('rules.recommendations.inactivity.reviewQuestion'),
     ),

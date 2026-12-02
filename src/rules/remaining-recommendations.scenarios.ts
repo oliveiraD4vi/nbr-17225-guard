@@ -224,10 +224,21 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
     '<div role="alert">Sessão expirada</div>',
     'session that may expire',
   ),
-  candidate(
+  [
     recommendations.inactivityRecommendationRule,
-    plain,
-    '<div role="timer">Tempo restante: 2:00</div>',
-    'inactivity timer',
-  ),
+    [
+      ...candidate(
+        recommendations.inactivityRecommendationRule,
+        plain,
+        '<div role="timer">Tempo restante: 2:00</div>',
+        'inactivity timer',
+      )[1],
+      {
+        // Automatic page refresh is checked by 5.16.2 and 5.16.3, not as an inactivity limit.
+        name: 'page that refreshes itself',
+        html: '<meta http-equiv="refresh" content="86400"><p>Notícias</p>',
+        expected: 'pass',
+      },
+    ],
+  ],
 ]
