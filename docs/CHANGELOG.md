@@ -4,6 +4,13 @@ Todas as mudanças relevantes deste projeto devem ser registradas neste arquivo.
 
 O formato segue, de forma simples, a ideia de "Keep a Changelog" e versionamento semântico quando aplicável.
 
+## [2.0.5](https://github.com/oliveiraD4vi/nbr-17225-guard/compare/v2.0.4...v2.0.5) (2026-12-02)
+
+
+### Fixed
+
+* **botoes:** tira a tag da mensagem do 5.8.1 ([b5da192](https://github.com/oliveiraD4vi/nbr-17225-guard/commit/b5da192121131da2e1ba7e573fe4d597b1624a41)), closes [#35](https://github.com/oliveiraD4vi/nbr-17225-guard/issues/35)
+
 ## [2.0.4](https://github.com/oliveiraD4vi/nbr-17225-guard/compare/v2.0.3...v2.0.4) (2026-12-02)
 
 
