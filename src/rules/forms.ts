@@ -348,7 +348,7 @@ export const submitButtonRule: Rule = {
   name: t('rules.forms.submitButton.name'),
   description: t('rules.forms.submitButton.description'),
   severity: 'warning',
-  wcagLevel: 'AAA',
+  wcagLevel: 'A',
   category: 'Semi-Automatizável',
   check: async (): Promise<Violation[]> => {
     const violations: Violation[] = []
