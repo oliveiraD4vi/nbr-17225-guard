@@ -16,10 +16,10 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
         expected: 'finding',
       },
       {
-        // Valid ARIA, but the rule asks for the native element.
+        // The role is programmatically determined semantics, which is what 5.4.1 asks for.
         name: 'main region declared with role on a div',
         html: '<div role="main"><h1>Início</h1></div>',
-        expected: 'finding',
+        expected: 'pass',
       },
     ],
   ],

@@ -28,20 +28,6 @@ export const regionSemanticRule: Rule = {
       )
     }
 
-    document.querySelectorAll('[role="main"]').forEach((element) => {
-      if (element.tagName !== 'MAIN') {
-        violations.push(
-          createViolation(regionSemanticRule, {
-            element: element as HTMLElement,
-            message: t('rules.regions.regionSemantic.roleMessage'),
-            suggestion: t('rules.regions.regionSemantic.roleSuggestion'),
-            remediationAdvice: t('rules.regions.regionSemantic.roleRemediation'),
-            customIdPrefix: 'region-role-main',
-          }),
-        )
-      }
-    })
-
     return violations
   },
 }
