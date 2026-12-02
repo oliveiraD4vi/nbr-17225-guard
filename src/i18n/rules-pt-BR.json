@@ -1063,7 +1063,7 @@
     "inactivity": {
       "name": "Tempo de inatividade",
       "description": "Recomenda informar e permitir ajustar perda de dados por inatividade.",
-      "evidence": "A jornada contém um sinal de limite de sessão, atualização ou temporizador.",
+      "evidence": "A jornada contém um sinal de limite de sessão ou um temporizador.",
       "reviewQuestion": "A pessoa é avisada e consegue preservar os dados antes que a inatividade encerre a sessão?"
     }
   }
