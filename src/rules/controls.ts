@@ -210,38 +210,67 @@ function targetMeetsEnhancedSize(
   return hasEquivalentCarouselControl(target, measuredTargets, minimumSize)
 }
 
+const interactiveSelector = [
+  'a[href]',
+  'button',
+  'input',
+  'select',
+  'textarea',
+  'summary',
+  'label',
+  '[contenteditable="true"]',
+  ...['button', 'link', 'menuitem', 'tab', 'checkbox', 'radio', 'switch', 'option'].map(
+    (role) => `[role="${role}"]`,
+  ),
+].join(', ')
+// Inline handlers and tabindex on elements without a role are reported by 5.13.12.
+const customComponentSelector = '[onclick], [onkeydown], [tabindex]'
+const buttonClassPattern = /(^|[\s_-])(btn|button)($|[\s_-])/i
+
+/** An element that looks clickable: a button class, or a pointer cursor it does not inherit. */
+function looksLikeButton(element: HTMLElement): boolean {
+  if (buttonClassPattern.test(element.getAttribute('class') ?? '')) return true
+  if (getComputedStyle(element).cursor !== 'pointer') return false
+  const parent = element.parentElement
+  return !parent || getComputedStyle(parent).cursor !== 'pointer'
+}
+
 export const buttonSemanticRule: Rule = {
   id: 'button-semantic',
   nbrReference: '5.8.1',
   name: t('rules.controls.buttonSemantic.name'),
   description: t('rules.controls.buttonSemantic.description'),
-  severity: 'error',
+  severity: 'warning',
   wcagLevel: 'A',
-  category: 'Totalmente Automatizável',
-  check: async (): Promise<Violation[]> => {
-    const violations: Violation[] = []
-    const controls = document.querySelectorAll<HTMLElement>(
-      'button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"]',
-    )
-
-    controls.forEach((control) => {
-      if (!isElementVisible(control)) return
-      const name = getAccessibleName(control)
-      if (!name.trim()) {
-        violations.push(
-          createViolation(buttonSemanticRule, {
-            element: control,
-            message: t('rules.controls.buttonSemantic.message'),
-            suggestion: t('rules.controls.buttonSemantic.suggestion'),
-            remediationAdvice: t('rules.controls.buttonSemantic.remediation'),
-            customIdPrefix: 'button-name',
-          }),
-        )
-      }
-    })
-
-    return violations
-  },
+  category: 'Semi-Automatizável',
+  check: async (): Promise<Violation[]> =>
+    Array.from(document.body.querySelectorAll<HTMLElement>('*'))
+      .filter(
+        (element) =>
+          !element.hasAttribute('role') &&
+          !element.closest(interactiveSelector) &&
+          !element.matches(customComponentSelector) &&
+          !element.querySelector(interactiveSelector) &&
+          isElementVisible(element) &&
+          looksLikeButton(element),
+      )
+      .map((element) => {
+        const tag = element.tagName.toLowerCase()
+        return createViolation(buttonSemanticRule, {
+          element,
+          message: t('rules.controls.buttonSemantic.message', { tag }),
+          suggestion: t('rules.controls.buttonSemantic.suggestion'),
+          remediationAdvice: t('rules.controls.buttonSemantic.remediation'),
+          customIdPrefix: 'button-semantic',
+          evidence: [
+            {
+              kind: 'author_review',
+              summary: t('rules.controls.buttonSemantic.evidence', { tag }),
+            },
+          ],
+          reviewQuestion: t('rules.controls.buttonSemantic.reviewQuestion'),
+        })
+      }),
 }
 
 export const targetSizeRule: Rule = {
