@@ -150,7 +150,7 @@ export const focusPartiallyVisibleRule: Rule = {
   name: t('rules.keyboard.focusPartiallyVisible.name'),
   description: t('rules.keyboard.focusPartiallyVisible.description'),
   severity: 'warning',
-  wcagLevel: 'A',
+  wcagLevel: 'AA',
   category: 'Semi-Automatizável',
   check: async (): Promise<Violation[]> => {
     const activeElement =

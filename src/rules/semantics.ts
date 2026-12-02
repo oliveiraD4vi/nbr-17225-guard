@@ -228,7 +228,7 @@ export const nativeElementsRule: Rule = {
   name: t('rules.semantics.nativeElements.name'),
   description: t('rules.semantics.nativeElements.description'),
   severity: 'warning',
-  wcagLevel: 'AAA',
+  wcagLevel: 'A',
   category: 'Semi-Automatizável',
   check: async (): Promise<Violation[]> => {
     const customInteractiveSelector =

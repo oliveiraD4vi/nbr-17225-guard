@@ -143,7 +143,7 @@ export const locationAlternativesRule: Rule = {
   name: t('rules.navigation.locationAlternatives.name'),
   description: t('rules.navigation.locationAlternatives.description'),
   severity: 'warning',
-  wcagLevel: 'A',
+  wcagLevel: 'AA',
   auditScope: 'site',
   verificationMode: 'assisted',
   category: 'Semi-Automatizável',
