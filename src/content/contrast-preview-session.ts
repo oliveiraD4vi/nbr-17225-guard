@@ -1,5 +1,5 @@
 import type { ContrastPreviewItem, ContrastPreviewResult } from '@/types'
-import { rgbToHex } from '@/utils/color-contrast'
+import { getOutlineBackdropElement, rgbToHex } from '@/utils/color-contrast'
 import { isGuardInjectedElement } from '@/utils/element-identity'
 import {
   applyInlinePreviewStyle,
@@ -57,8 +57,11 @@ function applyContrastPreview(element: HTMLElement, preview: ContrastPreviewItem
   const properties = getContrastPreviewProperties(preview.context, graphicProperty)
   if (!properties) return false
 
+  // The focus rule measures an outline against the background it is drawn over.
+  const backgroundElement =
+    preview.context === 'focus' ? getOutlineBackdropElement(element) : element
   setContrastPreviewStyle(element, properties.foreground, preview.foregroundHex)
-  setContrastPreviewStyle(element, properties.background, preview.backgroundHex)
+  setContrastPreviewStyle(backgroundElement, properties.background, preview.backgroundHex)
   return true
 }
 

@@ -132,6 +132,16 @@ export function getEffectiveBackgroundColor(element: HTMLElement): string {
 }
 
 /**
+ * The element whose background shows under an outline. The outline is drawn outside the border
+ * box, over the parent, unless a negative offset at least as large as its width pulls it inside.
+ */
+export function getOutlineBackdropElement(element: HTMLElement): HTMLElement {
+  const style = window.getComputedStyle(element)
+  const drawnInside = parseFloat(style.outlineOffset) <= -parseFloat(style.outlineWidth)
+  return drawnInside ? element : (element.parentElement ?? element)
+}
+
+/**
  * The color a person sees when a translucent text, border, paint or outline color is painted on
  * `background`.
  */
