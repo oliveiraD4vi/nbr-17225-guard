@@ -70,10 +70,10 @@ const olderAudit: AuditResult = {
 
 const sentToPage: Array<{ tabId: number; message: { action: string } }> = []
 
-function installChrome() {
+function installChrome(inspectedAudit = audit) {
   const storage: Record<string, unknown> = {
-    auditResultsByTab: { [tab.id]: audit },
-    auditHistoryByUrl: { [pageUrl]: [audit, olderAudit] },
+    auditResultsByTab: { [tab.id]: inspectedAudit },
+    auditHistoryByUrl: { [pageUrl]: [inspectedAudit, olderAudit] },
   }
   sentToPage.length = 0
 
@@ -113,7 +113,7 @@ function installChrome() {
 }
 
 describe('AuditWorkspaceApp', () => {
-  beforeEach(installChrome)
+  beforeEach(() => installChrome())
 
   it('opens the stored audit of the inspected page with its actions in order', async () => {
     render(<AuditWorkspaceApp targetTab={tab} />)
@@ -185,5 +185,102 @@ describe('AuditWorkspaceApp', () => {
 
     expect(await selectedLabel(t('shared.labels.base'))).toBe(optionLabel(olderAudit))
     expect(await selectedLabel(t('shared.labels.compareWith'))).toBe(optionLabel(audit))
+  })
+
+  describe('exports', () => {
+    const downloads: Array<{ blob: Blob; filename: string }> = []
+
+    beforeEach(() => {
+      downloads.length = 0
+      let lastBlob: Blob
+      vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+        lastBlob = blob as Blob
+        return 'blob:export'
+      })
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+        this: HTMLAnchorElement,
+      ) {
+        downloads.push({ blob: lastBlob, filename: this.download })
+      })
+    })
+
+    /** Splits quoted CSV cells; the exported cells hold no line breaks. */
+    function parseCsv(text: string): string[][] {
+      return text
+        .split('\n')
+        .map((line) =>
+          [...line.matchAll(/"((?:[^"]|"")*)"/g)].map((match) => match[1].replace(/""/g, '"')),
+        )
+    }
+
+    it('exports one CSV row per finding, quotes escaped, triage included', async () => {
+      const ignored = {
+        ...audit.violations[0],
+        findingStatus: 'ignored' as const,
+        ignoreReason: 'false_positive' as const,
+        ignoreNote: 'Logo "decorativo" repetido.',
+        message: 'Imagem "logo" sem texto alternativo.',
+      }
+      installChrome({ ...audit, violations: [ignored] })
+      const user = userEvent.setup()
+      render(<AuditWorkspaceApp targetTab={tab} />)
+
+      await user.click(
+        await screen.findByRole('button', { name: new RegExp(t('shared.actions.exportCsv')) }),
+      )
+
+      expect(downloads).toHaveLength(1)
+      expect(downloads[0].filename).toMatch(/^nbr-17225-audit-.+\.csv$/)
+      const [header, row, ...rest] = parseCsv(await downloads[0].blob.text())
+      expect(rest).toEqual([])
+      expect(header).toEqual([
+        'Exportado em',
+        'Auditado em',
+        'ID',
+        'Regra',
+        'Referência NBR',
+        'Severidade',
+        'Origem da violação',
+        'Estado da violação',
+        'Motivo para ignorar',
+        'Observação ao ignorar',
+        'Mensagem',
+        'Sugestão',
+      ])
+      expect(row.slice(1)).toEqual([
+        new Date(audit.timestamp).toISOString(),
+        'missing-alt',
+        'Texto alternativo em imagens',
+        '5.2.1',
+        'error',
+        'automatic',
+        'ignored',
+        'false_positive',
+        'Logo "decorativo" repetido.',
+        'Imagem "logo" sem texto alternativo.',
+        'Adicione um atributo alt.',
+      ])
+    })
+
+    it('exports the audit as JSON with its score range', async () => {
+      const user = userEvent.setup()
+      render(<AuditWorkspaceApp targetTab={tab} />)
+
+      await user.click(
+        await screen.findByRole('button', { name: new RegExp(t('shared.actions.exportJson')) }),
+      )
+
+      expect(downloads).toHaveLength(1)
+      expect(downloads[0].filename).toMatch(/^nbr-17225-audit-.+\.json$/)
+      const exported = JSON.parse(await downloads[0].blob.text())
+      expect(exported.schemaVersion).toBe(4)
+      expect(exported.audit.violations.map((violation: { id: string }) => violation.id)).toEqual([
+        'missing-alt',
+      ])
+      expect(exported.audit.scoreRange.conservative).toBe(
+        exported.summary.auditScore.conservativeScore,
+      )
+    })
   })
 })
