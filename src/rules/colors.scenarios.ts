@@ -126,6 +126,12 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
         expected: 'pass',
       },
       {
+        // One background layer: the second clip value is discarded, so padding-box applies.
+        name: 'translucent border with more clip values than background layers',
+        html: '<div style="background: #888888"><input aria-label="Nome" style="border: 1px solid rgba(0, 0, 0, 0.1); background: #ffffff; background-clip: padding-box, border-box"></div>',
+        expected: 'pass',
+      },
+      {
         // With content-box, the grey page also shows in the padding, inside the border.
         name: 'translucent border between grey padding and the grey page',
         html: '<div style="background: #888888"><input aria-label="Nome" style="border: 1px solid rgba(0, 0, 0, 0.1); padding: 4px; background: #ffffff; background-clip: content-box"></div>',
