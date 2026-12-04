@@ -31,6 +31,12 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
         expected: 'pass',
       },
       {
+        // 18px is 13.5pt: bold text is large only from 14pt (18.66px).
+        name: '18px bold text at 3:1',
+        html: onWhite('color: #949494; font-size: 18px; font-weight: 700'),
+        expected: 'finding',
+      },
+      {
         // 20px is 15pt: not large text, so it still needs 4.5:1.
         name: '20px regular text at 3:1',
         html: onWhite('color: #949494; font-size: 20px'),
