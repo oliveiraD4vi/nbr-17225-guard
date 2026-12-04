@@ -1,0 +1,67 @@
+# Revisão automática do CodeRabbit. Referência: https://docs.coderabbit.ai/reference/configuration
+# Só ficam aqui as opções que mudam o padrão.
+language: pt-BR
+tone_instructions: >-
+  Técnico e direto, em português do Brasil. Sem emoji, elogios ou resumos genéricos. Cada
+  comentário aponta arquivo e linha, diz o que quebra e propõe a correção.
+
+reviews:
+  # Os PRs de release são gerados pelo release-please.
+  auto_review:
+    ignore_usernames:
+      - github-actions[bot]
+  # Escrito pelo release-please a cada versão.
+  path_filters:
+    - '!docs/CHANGELOG.md'
+  sequence_diagrams: false
+  # O CODEOWNERS já define a revisão do mantenedor.
+  suggested_reviewers: false
+  # Código e testes deste repositório são escritos e revisados por pessoas.
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    autofix:
+      enabled: false
+  path_instructions:
+    - path: 'src/rules/**/*.ts'
+      instructions: |
+        Cada regra verifica um item da ABNT NBR 17225:2025. Confira:
+        - `nbrReference`, severidade, nível WCAG e categoria de automação iguais ao catálogo de `scripts/verify-rules.mjs`.
+        - Modo de verificação declarado ou herdado (`automatic`, `assisted`, `manual`). Regras que dependem de várias páginas ou etapas usam o escopo `site` ou `journey`.
+        - Conclusões assistidas preservam confiança, evidência e pergunta de revisão. Um candidato pendente nunca aparece como falha confirmada.
+        - Nenhum texto visível no código: nome, descrição, mensagem, sugestão e remediação ficam em `src/i18n/rules-pt-BR.json`.
+        - A regra tem, em `<módulo>.scenarios.ts`, marcação que passa e marcação que ela aponta (`finding` ou `review`).
+        - Uma mudança de comportamento atualiza a linha da regra em `docs/RULES_NORMATIVE_MATRIX.md`, e a descrição do PR cita o texto do item da norma, com os critérios e níveis das linhas "C. S.".
+        - Um falso positivo grave tira a regra da execução (`docs/CONTRIBUTING.md`, "Retirar uma regra da execução"): aponte sinais fracos tratados como violação automática.
+    - path: 'src/rules/**/*.scenarios.ts'
+      instructions: |
+        Cenários descrevem marcação real. Uma expectativa existente só muda junto com uma mudança de comportamento explicada no PR. Aponte cenários que testam detalhes de implementação em vez do resultado da regra.
+    - path: 'src/utils/**/*.ts'
+      instructions: |
+        Mudanças no resultado da auditoria afetam a persistência por aba, o histórico por URL, a comparação, a herança de triagem pelo identificador da violação, a exportação e a importação de relatórios antigos. Verifique cada um. Os módulos usados pelas regras (`accessible-name`, `visibility`, `color-contrast`, `violation-factory`) não usam a API `chrome.*`.
+    - path: 'src/**/*.tsx'
+      instructions: |
+        Interface em Ant Design. WCAG 2.2 AA é o mínimo: contraste, operação por teclado com foco visível, nomes acessíveis em português (inclusive em botões só com ícone), alvos de pelo menos 24 × 24 px e conteúdo que reflui em 320 px. Textos vêm de `src/i18n/pt-BR.json` por `t()`. Um candidato a revisão não é rotulado como violação.
+    - path: 'src/i18n/*.json'
+      instructions: |
+        Português do Brasil claro e preciso. Mensagens dizem o que está errado e como corrigir. Marcadores `{{...}}` devem existir no código que chama `t()`. Os textos de `rules-pt-BR.json` também alimentam a página pública de regras.
+    - path: '**/*.test.{ts,tsx}'
+      instructions: |
+        Testes verificam comportamento observável pela interface pública, são determinísticos e não acessam a rede. Aponte testes enfraquecidos, ignorados ou com valores ajustados para passar. Testes que leem layout ou estilos calculados ficam no projeto `browser` (`*.browser.test.ts` ou `src/rules`).
+    - path: 'docs/RULES_NORMATIVE_MATRIX.md'
+      instructions: |
+        O caminho e o layout de quatro colunas são lidos pela sincronização da página pública; não podem mudar. Contribuições alteram a matriz neste repositório e registram na seção "Página do Projeto" do PR que a página precisa ser sincronizada. A sincronização e a publicação ficam com o mantenedor depois da release.
+    - path: 'package.json'
+      instructions: |
+        A versão é escrita só aqui; o build a copia para o manifesto. Ela é alterada pelo PR de release, não à mão. Dependências novas precisam de justificativa no PR.
+    - path: 'lab/**'
+      instructions: |
+        O Guardião Lab é uma extensão separada, com manifesto e versão próprios, fora do build e da release principais. Ela pede a permissão `debugger`: toda mudança de permissão ou de dados lidos da página precisa de justificativa.
+    - path: '.github/workflows/**'
+      instructions: |
+        Ações fixadas por SHA com a versão em comentário. Permissões mínimas por job. Nenhum segredo em logs.
+
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - docs/CONTRIBUTING.md
