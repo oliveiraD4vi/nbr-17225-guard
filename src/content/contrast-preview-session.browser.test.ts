@@ -48,13 +48,26 @@ describe('focus outline preview', () => {
     expect(page.style.backgroundColor).toBe('rgb(255, 255, 255)')
   })
 
-  it('restores the parent background when the preview is cleared', () => {
-    const { page } = render(
+  it('restores the parent background and the outline color when the preview is cleared', () => {
+    const { page, button } = render(
       '<div id="pagina" style="background: #ffffff"><button id="alvo" style="outline: 2px solid #000000">Salvar</button></div>',
     )
 
     previewFocus()
     clearContrastPreviews()
+    expect(page.style.backgroundColor).toBe('rgb(255, 255, 255)')
+    expect(button.style.outlineColor).toBe('rgb(0, 0, 0)')
+  })
+
+  it('restores the element background when an inside outline preview is cleared', () => {
+    const { page, button } = render(
+      '<div id="pagina" style="background: #ffffff"><button id="alvo" style="background: #000000; outline: 2px solid #ffffff; outline-offset: -4px">Salvar</button></div>',
+    )
+
+    previewFocus()
+    clearContrastPreviews()
+    expect(button.style.backgroundColor).toBe('rgb(0, 0, 0)')
+    expect(button.style.outlineColor).toBe('rgb(255, 255, 255)')
     expect(page.style.backgroundColor).toBe('rgb(255, 255, 255)')
   })
 })
