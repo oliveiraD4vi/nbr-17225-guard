@@ -19,7 +19,7 @@ it("opens the report of the current tab's audit", async () => {
   render(<PopupLandingApp />)
 
   const openReport = await screen.findByRole('button', {
-    name: new RegExp(t('shared.actions.openReport')),
+    name: t('shared.actions.openReport'),
   })
   await vi.waitFor(() => expect(openReport.hasAttribute('disabled')).toBe(false))
   await user.click(openReport)

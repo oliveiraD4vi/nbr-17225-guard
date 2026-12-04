@@ -437,7 +437,7 @@ export const ReportApp: React.FC = () => {
             />
 
             <Button
-              icon={<DownloadOutlined />}
+              icon={<DownloadOutlined aria-hidden="true" />}
               onClick={
                 reportMode === 'summary'
                   ? () => downloadSummaryJson(auditResult)
@@ -447,7 +447,11 @@ export const ReportApp: React.FC = () => {
               {t('shared.actions.exportJson')}
             </Button>
 
-            <Button type="primary" icon={<PrinterOutlined />} onClick={() => window.print()}>
+            <Button
+              type="primary"
+              icon={<PrinterOutlined aria-hidden="true" />}
+              onClick={() => window.print()}
+            >
               {reportMode === 'summary' ? t('report.printSummary') : t('report.printDetailed')}
             </Button>
           </Space>

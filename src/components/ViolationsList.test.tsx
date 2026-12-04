@@ -63,9 +63,7 @@ describe('ViolationsList', () => {
     )
 
     await openViolation(user, 'Rótulo de campo')
-    await user.click(
-      screen.getByRole('button', { name: new RegExp(t('violations.findingActionIgnore')) }),
-    )
+    await user.click(screen.getByRole('button', { name: t('violations.findingActionIgnore') }))
     const dialog = await screen.findByRole('dialog')
     await user.click(
       within(dialog).getByRole('button', { name: t('violations.ignoreModalConfirm') }),
@@ -121,5 +119,11 @@ describe('ViolationsList', () => {
     for (const button of screen.getAllByRole('button')) {
       expect(button.getAttribute('aria-label') ?? button.textContent?.trim()).toBeTruthy()
     }
+  })
+
+  it('names rule groups without the state of the expand arrow', () => {
+    render(<ControlledViolationsList violations={[createViolation()]} />)
+
+    expect(screen.queryAllByRole('button', { name: /collapsed|expanded/ })).toEqual([])
   })
 })

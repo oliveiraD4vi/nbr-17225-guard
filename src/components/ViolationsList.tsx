@@ -28,6 +28,7 @@ import {
   ItalicOutlined,
   LinkOutlined,
   PushpinFilled,
+  RightOutlined,
   SaveOutlined,
   SearchOutlined,
   UndoOutlined,
@@ -196,7 +197,7 @@ function getFindingActionOptions(
   if (currentStatus === 'ignored') {
     return [
       {
-        icon: <UndoOutlined />,
+        icon: <UndoOutlined aria-hidden="true" />,
         label: t('violations.findingActionReopen'),
         targetStatus: 'open',
       },
@@ -205,7 +206,7 @@ function getFindingActionOptions(
 
   return [
     {
-      icon: <CloseCircleOutlined />,
+      icon: <CloseCircleOutlined aria-hidden="true" />,
       label: t('violations.findingActionIgnore'),
       targetStatus: 'ignored',
     },
@@ -490,7 +491,7 @@ function renderViolationGroups(
               <Tag color="blue">{getRuleTopicLabel(group.topicCategory)}</Tag>
               {topRuleIds.has(group.ruleId) && (
                 <Tag className="violation-top-tag" color="volcano">
-                  <PushpinFilled /> {t('shared.states.priority')}
+                  <PushpinFilled aria-hidden="true" /> {t('shared.states.priority')}
                 </Tag>
               )}
             </div>
@@ -562,7 +563,7 @@ function renderViolationGroups(
               <Button
                 className="violation-load-more"
                 type="text"
-                icon={<DownOutlined className="violation-load-more-icon" />}
+                icon={<DownOutlined aria-hidden="true" className="violation-load-more-icon" />}
                 onClick={() => {
                   updateListState({
                     openGroupKey: groupStateKey,
@@ -588,6 +589,11 @@ function renderViolationGroups(
     // once a panel opens, while plain headers are disclosure buttons with aria-expanded.
     <Collapse
       activeKey={activeGroupKey ? [activeGroupKey] : []}
+      // Ant Design names its arrow "collapsed" or "expanded" in English; aria-expanded on the header
+      // already gives the state.
+      expandIcon={({ isActive }) => (
+        <RightOutlined aria-hidden="true" rotate={isActive ? 90 : undefined} />
+      )}
       items={items}
       onChange={(keys) => {
         const openedKey = (Array.isArray(keys) ? keys : [keys])
@@ -1072,7 +1078,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
             !isIgnoredFinding(violation) &&
             similarActionableCount > 1 && (
               <Button
-                icon={<CloseCircleOutlined />}
+                icon={<CloseCircleOutlined aria-hidden="true" />}
                 loading={isApplyingFindingDecision}
                 size="small"
                 onClick={(event) => handleRequestFindingStatusChange(event, 'ignored', 'similar')}
@@ -1235,7 +1241,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                 <Space wrap>
                   <Button
                     size="small"
-                    icon={<SaveOutlined />}
+                    icon={<SaveOutlined aria-hidden="true" />}
                     disabled={!alternativeTextDraft.trim()}
                     onClick={handleSaveAlternativeTextReview}
                   >
@@ -1243,7 +1249,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                   </Button>
                   <Button
                     size="small"
-                    icon={<ClearOutlined />}
+                    icon={<ClearOutlined aria-hidden="true" />}
                     disabled={!violation.alternativeTextReview.proposedText}
                     onClick={handleClearAlternativeTextReview}
                   >
@@ -1312,7 +1318,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                     violation.userContrastOverride &&
                     similarContrastOverrideCount > 1 && (
                       <Button
-                        icon={<SaveOutlined />}
+                        icon={<SaveOutlined aria-hidden="true" />}
                         onClick={handleApplyContrastOverrideToSimilar}
                       >
                         {t('violations.contrastApplyToSimilar', {
@@ -1320,7 +1326,10 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                         })}
                       </Button>
                     )}
-                  <Button icon={<BgColorsOutlined />} onClick={handleOpenContrastModal}>
+                  <Button
+                    icon={<BgColorsOutlined aria-hidden="true" />}
+                    onClick={handleOpenContrastModal}
+                  >
                     {t('violations.contrastBoard')}
                   </Button>
                 </Space>
@@ -1330,7 +1339,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
             <Space className="violation-actions">
               <Button
                 size="small"
-                icon={<InfoCircleOutlined />}
+                icon={<InfoCircleOutlined aria-hidden="true" />}
                 href={getRuleDocumentationUrl(violation.nbrReference)}
                 target="_blank"
                 rel="noreferrer"
@@ -1345,7 +1354,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                   <Button
                     type="text"
                     size="small"
-                    icon={<BgColorsOutlined />}
+                    icon={<BgColorsOutlined aria-hidden="true" />}
                     aria-label={t('violations.contrastBoard')}
                     onClick={(event) => {
                       event.stopPropagation()
@@ -1358,7 +1367,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                 <Button
                   type={violation.userNote ? 'default' : 'text'}
                   size="small"
-                  icon={<FileTextOutlined />}
+                  icon={<FileTextOutlined aria-hidden="true" />}
                   aria-label={t('violations.notesTooltip')}
                   aria-expanded={isNotesOpen}
                   onClick={(event) => {
@@ -1371,7 +1380,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                 <Button
                   type="text"
                   size="small"
-                  icon={<LinkOutlined />}
+                  icon={<LinkOutlined aria-hidden="true" />}
                   aria-label={t('violations.goToElement')}
                   disabled={!onSelectViolation}
                   onClick={(event) => {
@@ -1381,7 +1390,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                 />
               </Tooltip>
               <span className="violation-wcag-level">
-                <InfoCircleOutlined /> {getNormativeTypeLabel(violation)} ·{' '}
+                <InfoCircleOutlined aria-hidden="true" /> {getNormativeTypeLabel(violation)} ·{' '}
                 {getSeverityLabel(violation.severity)}
               </span>
               <span className="violation-review-state">
@@ -1401,7 +1410,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                     <Button
                       type="text"
                       size="small"
-                      icon={<BoldOutlined />}
+                      icon={<BoldOutlined aria-hidden="true" />}
                       aria-label={t('violations.insertBold')}
                       onClick={(event) => {
                         event.stopPropagation()
@@ -1413,7 +1422,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                     <Button
                       type="text"
                       size="small"
-                      icon={<ItalicOutlined />}
+                      icon={<ItalicOutlined aria-hidden="true" />}
                       aria-label={t('violations.insertItalic')}
                       onClick={(event) => {
                         event.stopPropagation()
@@ -1425,7 +1434,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                     <Button
                       type="text"
                       size="small"
-                      icon={<UnorderedListOutlined />}
+                      icon={<UnorderedListOutlined aria-hidden="true" />}
                       aria-label={t('violations.insertList')}
                       onClick={(event) => {
                         event.stopPropagation()
@@ -1437,7 +1446,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                     <Button
                       type="text"
                       size="small"
-                      icon={<ClearOutlined />}
+                      icon={<ClearOutlined aria-hidden="true" />}
                       aria-label={t('violations.clearDraft')}
                       onClick={(event) => {
                         event.stopPropagation()
@@ -1449,7 +1458,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                     <Button
                       type="text"
                       size="small"
-                      icon={<SaveOutlined />}
+                      icon={<SaveOutlined aria-hidden="true" />}
                       aria-label={t('violations.saveNote')}
                       onClick={handleSaveNote}
                     />
@@ -1658,7 +1667,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                     <Space wrap>
                       <Tooltip title={t('violations.contrastResetTooltip')}>
                         <Button
-                          icon={<ClearOutlined />}
+                          icon={<ClearOutlined aria-hidden="true" />}
                           onClick={(event) => {
                             event.stopPropagation()
                             handleClearContrastOverride()
@@ -1670,7 +1679,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                       <Tooltip title={t('violations.contrastSaveCorrectionTooltip')}>
                         <Button
                           type="primary"
-                          icon={<SaveOutlined />}
+                          icon={<SaveOutlined aria-hidden="true" />}
                           disabled={!hasUnsavedContrastChanges}
                           onClick={(event) => {
                             event.stopPropagation()
@@ -1989,7 +1998,7 @@ export const ViolationsList: React.FC<ViolationsListProps> = React.memo(
               title={t('violations.openIgnored', { count: filteredIgnoredViolations.length })}
             >
               <Button
-                icon={<EyeInvisibleOutlined />}
+                icon={<EyeInvisibleOutlined aria-hidden="true" />}
                 aria-label={t('violations.openIgnored', {
                   count: filteredIgnoredViolations.length,
                 })}

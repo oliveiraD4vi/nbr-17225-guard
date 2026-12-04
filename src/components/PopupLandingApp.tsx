@@ -125,7 +125,7 @@ export const PopupLandingApp: React.FC = () => {
         <Button
           type="primary"
           block
-          icon={<FileTextOutlined />}
+          icon={<FileTextOutlined aria-hidden="true" />}
           loading={openingReport}
           disabled={loading || !auditResult}
           onClick={() => {

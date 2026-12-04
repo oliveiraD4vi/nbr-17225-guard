@@ -144,9 +144,7 @@ describe('AuditWorkspaceApp', () => {
     const user = userEvent.setup()
     render(<AuditWorkspaceApp targetTab={tab} />)
 
-    await user.click(
-      await screen.findByRole('button', { name: new RegExp(t('shared.actions.highlightAll')) }),
-    )
+    await user.click(await screen.findByRole('button', { name: t('shared.actions.highlightAll') }))
 
     const highlight = sentToPage.find((sent) => sent.message.action === 'HIGHLIGHT_ALL_VIOLATIONS')
     expect(highlight?.tabId).toBe(tab.id)
@@ -226,9 +224,7 @@ describe('AuditWorkspaceApp', () => {
       const user = userEvent.setup()
       render(<AuditWorkspaceApp targetTab={tab} />)
 
-      await user.click(
-        await screen.findByRole('button', { name: new RegExp(t('shared.actions.exportCsv')) }),
-      )
+      await user.click(await screen.findByRole('button', { name: t('shared.actions.exportCsv') }))
 
       expect(downloads).toHaveLength(1)
       expect(downloads[0].filename).toMatch(/^nbr-17225-audit-.+\.csv$/)
@@ -267,9 +263,7 @@ describe('AuditWorkspaceApp', () => {
       const user = userEvent.setup()
       render(<AuditWorkspaceApp targetTab={tab} />)
 
-      await user.click(
-        await screen.findByRole('button', { name: new RegExp(t('shared.actions.exportJson')) }),
-      )
+      await user.click(await screen.findByRole('button', { name: t('shared.actions.exportJson') }))
 
       expect(downloads).toHaveLength(1)
       expect(downloads[0].filename).toMatch(/^nbr-17225-audit-.+\.json$/)

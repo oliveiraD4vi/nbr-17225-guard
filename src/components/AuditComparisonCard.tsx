@@ -1,6 +1,6 @@
 import React from 'react'
 import { Alert, Button, Collapse, Select, Space, Tag } from 'antd'
-import { DownloadOutlined } from '@ant-design/icons'
+import { DownloadOutlined, RightOutlined } from '@ant-design/icons'
 import { t } from '@/i18n'
 import type { AuditHistoryEntry, IgnoreReason, Violation } from '@/types'
 import type {
@@ -234,7 +234,7 @@ export function AuditComparisonCard({
           )}
           <Button
             size="small"
-            icon={<DownloadOutlined />}
+            icon={<DownloadOutlined aria-hidden="true" />}
             onClick={onExportMarkdown}
             disabled={!summary}
           >
@@ -242,7 +242,7 @@ export function AuditComparisonCard({
           </Button>
           <Button
             size="small"
-            icon={<DownloadOutlined />}
+            icon={<DownloadOutlined aria-hidden="true" />}
             onClick={onExportJson}
             disabled={!summary}
           >
@@ -250,7 +250,7 @@ export function AuditComparisonCard({
           </Button>
           <Button
             size="small"
-            icon={<DownloadOutlined />}
+            icon={<DownloadOutlined aria-hidden="true" />}
             onClick={onExportCsv}
             disabled={!summary}
           >
@@ -325,6 +325,11 @@ export function AuditComparisonCard({
 
           <Collapse
             className="history-comparison-details"
+            // Ant Design names its arrow "collapsed" or "expanded" in English; aria-expanded on the header
+            // already gives the state.
+            expandIcon={({ isActive }) => (
+              <RightOutlined aria-hidden="true" rotate={isActive ? 90 : undefined} />
+            )}
             items={[
               {
                 key: 'new',

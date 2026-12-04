@@ -80,6 +80,12 @@ function renderComparison() {
 }
 
 describe('AuditComparisonCard', () => {
+  it('names its sections without the state of the expand arrow', () => {
+    renderComparison()
+
+    expect(screen.queryAllByRole('button', { name: /collapsed|expanded/ })).toEqual([])
+  })
+
   it('shows a triage change with the translated ignore reason', async () => {
     renderComparison()
 
