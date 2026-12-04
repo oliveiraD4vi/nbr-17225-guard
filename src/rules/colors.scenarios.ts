@@ -125,6 +125,27 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
         html: '<div style="background: #888888"><input aria-label="Nome" style="border: 1px solid rgba(0, 0, 0, 0.1); background: #ffffff; background-clip: padding-box"></div>',
         expected: 'pass',
       },
+      {
+        // With content-box, the grey page also shows in the padding, inside the border.
+        name: 'translucent border between grey padding and the grey page',
+        html: '<div style="background: #888888"><input aria-label="Nome" style="border: 1px solid rgba(0, 0, 0, 0.1); padding: 4px; background: #ffffff; background-clip: content-box"></div>',
+        expected: 'finding',
+      },
+      {
+        name: 'dark border with a different color on each side',
+        html: '<div style="background: #ffffff"><input aria-label="Nome" style="border: 1px solid; border-color: #767676 #595959; background: #ffffff"></div>',
+        expected: 'pass',
+      },
+      {
+        name: 'faint border with a different color on each side',
+        html: '<div style="background: #ffffff"><input aria-label="Nome" style="border: 1px solid; border-color: #dddddd #eeeeee; background: #ffffff"></div>',
+        expected: 'finding',
+      },
+      {
+        name: 'dark border with a faint bottom side',
+        html: '<div style="background: #ffffff"><input aria-label="Nome" style="border: 1px solid #767676; border-bottom-color: #dddddd; background: #ffffff"></div>',
+        expected: 'finding',
+      },
     ],
   ],
 ]

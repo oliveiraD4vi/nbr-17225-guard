@@ -19,6 +19,47 @@ function isTransparentColor(value: string): boolean {
   return (parseCssColor(value)?.alpha ?? 0) === 0
 }
 
+interface BorderSideContrast {
+  borderHex: string
+  insideHex: string
+  ratio: number
+}
+
+/**
+ * Measures one side of a component's border against the colors next to it. The background color
+ * follows the clip of the last background layer: `border-box` paints it under the border,
+ * `padding-box` up to the border, and `content-box` up to the border only where that side has no
+ * padding. Elsewhere the surrounding page shows through.
+ */
+function measureBorderSide(
+  styles: CSSStyleDeclaration,
+  side: 'top' | 'right' | 'bottom' | 'left',
+  componentBackground: string,
+  surroundingColor: string,
+): BorderSideContrast | null {
+  const width = parseFloat(styles.getPropertyValue(`border-${side}-width`))
+  const color = styles.getPropertyValue(`border-${side}-color`)
+  if (width <= 0 || isTransparentColor(color)) return null
+
+  const backgroundClip = styles.backgroundClip.split(',').at(-1)?.trim()
+  const padding = parseFloat(styles.getPropertyValue(`padding-${side}`))
+  const backgroundUnderBorder = backgroundClip === 'border-box'
+  const backgroundReachesBorder =
+    backgroundUnderBorder ||
+    backgroundClip === 'padding-box' ||
+    (backgroundClip === 'content-box' && padding === 0)
+
+  const borderHex = rgbToHex(
+    getColorOverBackground(color, backgroundUnderBorder ? componentBackground : surroundingColor),
+  )
+  const insideHex = rgbToHex(backgroundReachesBorder ? componentBackground : surroundingColor)
+  const ratio = Math.max(
+    getContrastRatio(borderHex, insideHex),
+    getContrastRatio(borderHex, rgbToHex(surroundingColor)),
+  )
+  return { borderHex, insideHex, ratio }
+}
+
 // Large text is 18pt, or 14pt when bold. Computed font sizes are in CSS pixels (1pt = 4/3px).
 function isLargeText(styles: CSSStyleDeclaration): boolean {
   const fontSize = Number.parseFloat(styles.fontSize)
@@ -107,29 +148,21 @@ export const componentContrastRule: Rule = {
 
       const el = component as HTMLElement
       const styles = window.getComputedStyle(el)
-      const borderWidth = parseFloat(styles.borderWidth || '0')
-      const borderColor = styles.borderColor
+      if (isTransparentColor(styles.backgroundColor)) return
+
       const surroundingColor = getEffectiveBackgroundColor((el.parentElement as HTMLElement) || el)
-
-      if (
-        borderWidth <= 0 ||
-        isTransparentColor(borderColor) ||
-        isTransparentColor(styles.backgroundColor)
-      ) {
-        return
-      }
-
       const bgColor = getEffectiveBackgroundColor(el)
-      // The background color follows the clip of the last background layer. Clipped to the padding
-      // or content box, it leaves the surrounding page under the border.
-      const backgroundClip = styles.backgroundClip.split(',').at(-1)?.trim()
-      const colorUnderBorder = backgroundClip === 'border-box' ? bgColor : surroundingColor
-      const borderHex = rgbToHex(getColorOverBackground(borderColor, colorUnderBorder))
-      const bgHex = rgbToHex(bgColor)
+      // Each side has its own width and color; the side with the lowest contrast is reported.
+      const measuredSides = (['top', 'right', 'bottom', 'left'] as const)
+        .map((side) => measureBorderSide(styles, side, bgColor, surroundingColor))
+        .filter((side) => side !== null)
+      if (measuredSides.length === 0) return
+
+      const weakestSide = measuredSides.reduce((weakest, side) =>
+        side.ratio < weakest.ratio ? side : weakest,
+      )
+      const { borderHex, insideHex: bgHex, ratio } = weakestSide
       const surroundingHex = rgbToHex(surroundingColor)
-      const internalRatio = getContrastRatio(borderHex, bgHex)
-      const externalRatio = getContrastRatio(borderHex, surroundingHex)
-      const ratio = Math.max(internalRatio, externalRatio)
 
       if (ratio < 3) {
         violations.push(
