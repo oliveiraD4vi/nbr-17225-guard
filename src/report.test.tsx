@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ConfigProvider } from 'antd'
-import ptBR from 'antd/locale/pt_BR'
+import ptBR from 'antd/es/locale/pt_BR'
 import type { FC } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { t } from '@/i18n'

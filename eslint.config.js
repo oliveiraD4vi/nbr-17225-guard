@@ -35,6 +35,19 @@ export default defineConfig([
             'Ant Design icons need aria-hidden="true"; name icon-only controls with aria-label.',
         },
       ],
+      // antd/locale/* is CommonJS: the build hands ConfigProvider { default: locale }, and Ant
+      // Design falls back to English. The ES module export is the locale itself.
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['antd/locale/*', 'antd/lib/*'],
+              message: 'Import Ant Design locales from antd/es/locale/*.',
+            },
+          ],
+        },
+      ],
     },
   },
   {
