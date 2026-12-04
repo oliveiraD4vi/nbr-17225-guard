@@ -222,6 +222,26 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
         setup: focusTarget,
         expected: 'review',
       },
+      {
+        // The outline is drawn outside the button, on the white page.
+        name: 'black outline around a black button',
+        html: '<div style="background: #ffffff"><button id="alvo" style="background: #000000; color: #ffffff; outline: 2px solid #000000; outline-offset: 2px">Salvar</button></div>',
+        setup: focusTarget,
+        expected: 'pass',
+      },
+      {
+        name: 'light outline around a black button',
+        html: '<div style="background: #ffffff"><button id="alvo" style="background: #000000; color: #ffffff; outline: 2px solid #eeeeee; outline-offset: 2px">Salvar</button></div>',
+        setup: focusTarget,
+        expected: 'review',
+      },
+      {
+        // A negative offset at least as large as the width draws the outline inside the button.
+        name: 'white outline inside a black button',
+        html: '<div style="background: #ffffff"><button id="alvo" style="background: #000000; color: #ffffff; outline: 2px solid #ffffff; outline-offset: -4px">Salvar</button></div>',
+        setup: focusTarget,
+        expected: 'pass',
+      },
     ],
   ],
   [

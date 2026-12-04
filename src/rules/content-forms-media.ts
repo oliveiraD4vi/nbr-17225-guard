@@ -596,7 +596,12 @@ export const focusIndicatorContrastRule: Rule = {
     const outlineWidth = parseFloat(style.outlineWidth || '0')
     if (outlineWidth <= 0 || style.outlineStyle === 'none') return violations
 
-    const backgroundColor = getEffectiveBackgroundColor(activeElement)
+    // The outline is drawn outside the border box, over the parent, unless a negative offset at
+    // least as large as its width pulls it inside the element.
+    const drawnInside = parseFloat(style.outlineOffset || '0') <= -outlineWidth
+    const backgroundColor = getEffectiveBackgroundColor(
+      drawnInside ? activeElement : (activeElement.parentElement ?? activeElement),
+    )
     const outlineColor = rgbToHex(
       getColorOverBackground(style.outlineColor || '#000000', backgroundColor),
     )

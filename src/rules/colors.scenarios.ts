@@ -119,6 +119,12 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
         html: '<div style="background: #ffffff"><input aria-label="Nome" style="border: 1px solid rgba(0, 0, 0, 0.1); background: #ffffff"></div>',
         expected: 'finding',
       },
+      {
+        // With padding-box, the grey page shows under the border: about #7a7a7a, 4.3:1 with the field.
+        name: 'translucent border over the page, outside a padding-box background',
+        html: '<div style="background: #888888"><input aria-label="Nome" style="border: 1px solid rgba(0, 0, 0, 0.1); background: #ffffff; background-clip: padding-box"></div>',
+        expected: 'pass',
+      },
     ],
   ],
 ]
