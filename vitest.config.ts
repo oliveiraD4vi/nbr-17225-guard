@@ -14,7 +14,7 @@ export default mergeConfig(
           test: {
             name: 'unit',
             include: ['src/**/*.test.ts'],
-            exclude: ['src/rules/**'],
+            exclude: ['src/rules/**', 'src/**/*.browser.test.ts'],
             setupFiles: ['tests/setup.ts'],
           },
         },
@@ -33,9 +33,10 @@ export default mergeConfig(
         {
           extends: true,
           test: {
-            // Rules read layout, computed styles and focus, which only a real browser provides.
-            name: 'rules',
-            include: ['src/rules/**/*.test.ts'],
+            // Rules and the modules they measure with read layout, computed styles and focus, which
+            // only a real browser provides.
+            name: 'browser',
+            include: ['src/rules/**/*.test.ts', 'src/**/*.browser.test.ts'],
             browser: {
               enabled: true,
               provider: playwright(),
