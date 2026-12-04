@@ -10,6 +10,7 @@ import type { AuditResult, Violation } from './types'
 import { buildAuditSummaryJson, buildExportableAuditResult } from './utils/audit-export'
 import { getAuditScoreData } from './utils/audit-score'
 import { isIgnoredFinding, normalizeViolationFindingState } from './utils/audit-triage'
+import { getFindingLabel, getIgnoreReasonLabel } from './utils/finding-labels'
 import { getReportSnapshot } from './utils/report-snapshots'
 import { APP_VERSION_LABEL } from './version'
 import { createGuardAntTheme } from './theme/antd'
@@ -67,14 +68,6 @@ function groupByRule(violations: Violation[]): Array<{ key: string; violations: 
     key,
     violations: groupViolations,
   }))
-}
-
-function getFindingLabel(violation: Violation): string {
-  if (violation.findingStatus === 'ignored') return t('shared.findings.ignored')
-  if (violation.findingStatus === 'confirmed') return t('shared.findings.confirmed')
-  return violation.findingOrigin === 'manual'
-    ? t('shared.findings.manualOpen')
-    : t('shared.findings.automaticOpen')
 }
 
 function getAlternativeTextSourceLabel(
@@ -206,7 +199,7 @@ const ViolationReportItem: React.FC<{ violation: Violation }> = ({ violation }) 
     {violation.ignoreReason && (
       <section className="report-callout">
         <strong>{t('violations.ignoreSummaryTitle')}</strong>
-        <p>{violation.ignoreReason}</p>
+        <p>{getIgnoreReasonLabel(violation.ignoreReason)}</p>
         {violation.ignoreNote && <p>{violation.ignoreNote}</p>}
       </section>
     )}
@@ -273,7 +266,7 @@ const SummaryViolationItem: React.FC<{ violation: Violation }> = ({ violation })
         )}
         {violation.ignoreReason && (
           <li>
-            {t('violations.ignoreSummaryTitle')}: {violation.ignoreReason}
+            {t('violations.ignoreSummaryTitle')}: {getIgnoreReasonLabel(violation.ignoreReason)}
             {violation.ignoreNote ? ` — ${violation.ignoreNote}` : ''}
           </li>
         )}

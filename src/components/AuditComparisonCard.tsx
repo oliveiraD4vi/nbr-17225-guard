@@ -9,6 +9,7 @@ import type {
   AuditReviewChangeField,
   AuditStateChange,
 } from '@/utils/audit-comparison'
+import { getIgnoreReasonLabel } from '@/utils/finding-labels'
 
 export interface ComparisonTrend {
   icon: React.ReactNode
@@ -52,16 +53,8 @@ function getFindingStatusLabel(status: Violation['findingStatus']): string {
   return t('popup.history.comparisonStatusOpen')
 }
 
-function getIgnoreReasonLabel(reason?: IgnoreReason): string {
-  if (!reason) return t('popup.history.comparisonEmptyValue')
-  const labels: Record<IgnoreReason, string> = {
-    false_positive: t('violations.ignoreReasons.falsePositive'),
-    out_of_scope: t('violations.ignoreReasons.outOfScope'),
-    accepted_risk: t('violations.ignoreReasons.acceptedRisk'),
-    duplicate: t('violations.ignoreReasons.duplicate'),
-    other: t('violations.ignoreReasons.other'),
-  }
-  return labels[reason]
+function getIgnoreReasonChangeLabel(reason?: IgnoreReason): string {
+  return reason ? getIgnoreReasonLabel(reason) : t('popup.history.comparisonEmptyValue')
 }
 
 function getTriageChangeLabel(change: AuditStateChange): string {
@@ -136,8 +129,8 @@ function ComparisonTriageList({ changes }: { changes: AuditStateChange[] }) {
             <div className="history-comparison-value-grid">
               <span>
                 {t('popup.history.comparisonReasonTransition', {
-                  from: getIgnoreReasonLabel(change.baseline.ignoreReason),
-                  to: getIgnoreReasonLabel(change.target.ignoreReason),
+                  from: getIgnoreReasonChangeLabel(change.baseline.ignoreReason),
+                  to: getIgnoreReasonChangeLabel(change.target.ignoreReason),
                 })}
               </span>
               <span>

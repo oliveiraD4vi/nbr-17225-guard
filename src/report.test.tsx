@@ -279,6 +279,32 @@ describe('printable report', () => {
     ).toBeNull()
   })
 
+  it('labels a pending review candidate as the panel does', async () => {
+    openReport(audit)
+
+    const candidate = (
+      await screen.findByRole('heading', {
+        level: 4,
+        name: 'Elemento com aparência de botão sem semântica de botão.',
+      })
+    ).closest('article') as HTMLElement
+    expect(within(candidate).getByText(t('shared.findings.needsConfirmation'))).toBeTruthy()
+    expect(within(candidate).queryByText(t('shared.findings.automaticOpen'))).toBeNull()
+  })
+
+  it('names the ignore reason in both modes', async () => {
+    openReport(audit)
+
+    expect(await screen.findByText(t('violations.ignoreReasons.outOfScope'))).toBeTruthy()
+    await userEvent.click(screen.getByText(t('report.modeSummary')))
+    expect(
+      screen.getByText(
+        `${t('violations.ignoreSummaryTitle')}: ${t('violations.ignoreReasons.outOfScope')} — Widget de terceiros.`,
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByText(/out_of_scope/)).toBeNull()
+  })
+
   it('does not look for a snapshot without an id', async () => {
     openReport(audit, '')
 

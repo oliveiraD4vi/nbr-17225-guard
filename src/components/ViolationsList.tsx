@@ -47,10 +47,14 @@ import { getContrastRatio } from '@/utils/color-contrast'
 import { countSimilarViolations } from '@/utils/audit-bulk-actions'
 import {
   type FindingStatusUpdate,
-  isConfirmedFinding,
   isIgnoredFinding,
   isPendingHumanReviewFinding,
 } from '@/utils/audit-triage'
+import {
+  getFindingLabel,
+  getIgnoreReasonLabel,
+  getIgnoreReasonOptions,
+} from '@/utils/finding-labels'
 import '../styles/violations-list.css'
 
 type ContrastPreviewColors = Pick<
@@ -180,14 +184,6 @@ function getNormativeTypeLabel(violation: Violation): string {
   return violation.normativeType
 }
 
-function getFindingLabel(violation: Violation): string {
-  if (isIgnoredFinding(violation)) return t('shared.findings.ignored')
-  if (isConfirmedFinding(violation)) return t('shared.findings.confirmed')
-  if (violation.findingOrigin === 'manual') return t('shared.findings.manualOpen')
-  if (violation.requiresHumanReview) return t('shared.findings.needsConfirmation')
-  return t('shared.findings.automaticOpen')
-}
-
 function getFindingStatusTagColor(status: FindingStatus): string {
   if (status === 'confirmed') return 'red'
   if (status === 'ignored') return 'default'
@@ -213,16 +209,6 @@ function getFindingActionOptions(
       label: t('violations.findingActionIgnore'),
       targetStatus: 'ignored',
     },
-  ]
-}
-
-function getIgnoreReasonOptions(): Array<{ label: string; value: IgnoreReason }> {
-  return [
-    { label: t('violations.ignoreReasons.falsePositive'), value: 'false_positive' },
-    { label: t('violations.ignoreReasons.outOfScope'), value: 'out_of_scope' },
-    { label: t('violations.ignoreReasons.acceptedRisk'), value: 'accepted_risk' },
-    { label: t('violations.ignoreReasons.duplicate'), value: 'duplicate' },
-    { label: t('violations.ignoreReasons.other'), value: 'other' },
   ]
 }
 
@@ -1034,8 +1020,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
         : t('shared.findings.automaticOrigin')
 
     const ignoreReasonLabel = violation.ignoreReason
-      ? (ignoreReasonOptions.find((option) => option.value === violation.ignoreReason)?.label ??
-        violation.ignoreReason)
+      ? getIgnoreReasonLabel(violation.ignoreReason)
       : null
 
     const cardClassName = [
@@ -1400,7 +1385,7 @@ const ViolationCard: React.FC<ViolationCardProps> = React.memo(
                 {getSeverityLabel(violation.severity)}
               </span>
               <span className="violation-review-state">
-                <SearchOutlined /> {getFindingLabel(violation)}
+                <SearchOutlined aria-hidden="true" /> {getFindingLabel(violation)}
               </span>
             </Space>
 
