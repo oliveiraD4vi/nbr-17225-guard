@@ -6,7 +6,13 @@ import {
   getAssociatedLabelText,
   getElementLanguage,
 } from '@/utils/accessible-name'
-import { getContrastRatio, getEffectiveBackgroundColor, rgbToHex } from '@/utils/color-contrast'
+import {
+  getColorOverBackground,
+  getContrastRatio,
+  getEffectiveBackgroundColor,
+  parseCssColor,
+  rgbToHex,
+} from '@/utils/color-contrast'
 import { getElementIdAttribute } from '@/utils/element-identity'
 import { createViolation } from '@/utils/violation-factory'
 import { getFocusableElements, getVisibleText, isElementVisible } from '@/utils/visibility'
@@ -39,13 +45,7 @@ const interactiveSelector =
 const vagueLabels = ['campo', 'valor', 'digite', 'info', 'informacao', 'informação', 'texto']
 
 function isPaintColor(value: string): boolean {
-  const normalized = value.trim().toLowerCase()
-  return (
-    Boolean(normalized) &&
-    normalized !== 'none' &&
-    normalized !== 'transparent' &&
-    !normalized.endsWith(', 0)')
-  )
+  return (parseCssColor(value)?.alpha ?? 0) > 0
 }
 
 function getActiveFocusableElement(): HTMLElement | null {
@@ -542,8 +542,9 @@ export const graphicContrastRule: Rule = {
       const style = window.getComputedStyle(element)
       const paintColor = [style.fill, style.stroke, style.color].find(isPaintColor)
       if (!paintColor) return
-      const foreground = rgbToHex(paintColor)
-      const background = rgbToHex(getEffectiveBackgroundColor(element))
+      const backgroundColor = getEffectiveBackgroundColor(element)
+      const foreground = rgbToHex(getColorOverBackground(paintColor, backgroundColor))
+      const background = rgbToHex(backgroundColor)
       const ratio = getContrastRatio(foreground, background)
 
       if (ratio < 3) {
@@ -595,8 +596,11 @@ export const focusIndicatorContrastRule: Rule = {
     const outlineWidth = parseFloat(style.outlineWidth || '0')
     if (outlineWidth <= 0 || style.outlineStyle === 'none') return violations
 
-    const outlineColor = rgbToHex(style.outlineColor || '#000000')
-    const background = rgbToHex(getEffectiveBackgroundColor(activeElement))
+    const backgroundColor = getEffectiveBackgroundColor(activeElement)
+    const outlineColor = rgbToHex(
+      getColorOverBackground(style.outlineColor || '#000000', backgroundColor),
+    )
+    const background = rgbToHex(backgroundColor)
     const ratio = getContrastRatio(outlineColor, background)
 
     if (ratio < 3) {

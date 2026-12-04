@@ -42,6 +42,27 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
         html: onWhite('color: #949494; font-size: 20px'),
         expected: 'finding',
       },
+      {
+        name: 'black text written in oklch()',
+        html: onWhite('color: oklch(0 0 0); font-size: 16px'),
+        expected: 'pass',
+      },
+      {
+        name: 'white text on a dark oklch() background',
+        html: '<div style="background: oklch(0.2 0 0)"><p style="color: #ffffff; font-size: 16px">Horário de atendimento</p></div>',
+        expected: 'pass',
+      },
+      {
+        name: 'white text on a translucent layer over black',
+        html: '<div style="background: #000000"><p style="background: rgba(255, 255, 255, 0.1); color: #ffffff; font-size: 16px">Horário de atendimento</p></div>',
+        expected: 'pass',
+      },
+      {
+        // 30 % black over white is #b3b3b3, about 2.1:1.
+        name: 'translucent black text on white',
+        html: onWhite('color: rgba(0, 0, 0, 0.3); font-size: 16px'),
+        expected: 'finding',
+      },
     ],
   ],
   [
@@ -62,6 +83,12 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
         html: onWhite('color: #767676; font-size: 20px'),
         expected: 'finding',
       },
+      {
+        // 54 % black over white is #757575, about 4.6:1: enough for 5.11.3, not for 7:1.
+        name: 'translucent black text at 4.54:1',
+        html: onWhite('color: rgba(0, 0, 0, 0.54); font-size: 16px'),
+        expected: 'finding',
+      },
     ],
   ],
   [
@@ -80,6 +107,16 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
       {
         name: 'input with a faint border',
         html: '<div style="background: #ffffff"><input aria-label="Nome" style="border: 1px solid #dddddd; background: #ffffff"></div>',
+        expected: 'finding',
+      },
+      {
+        name: 'button with a black border written in oklch()',
+        html: '<div style="background: #ffffff"><button style="border: 1px solid oklch(0 0 0); background: #ffffff">Enviar</button></div>',
+        expected: 'pass',
+      },
+      {
+        name: 'input with a faint translucent border',
+        html: '<div style="background: #ffffff"><input aria-label="Nome" style="border: 1px solid rgba(0, 0, 0, 0.1); background: #ffffff"></div>',
         expected: 'finding',
       },
     ],

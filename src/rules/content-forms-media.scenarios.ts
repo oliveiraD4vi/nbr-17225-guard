@@ -183,6 +183,16 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
         html: '<div style="background: #ffffff"><svg width="40" height="40" style="fill: #dddddd"><rect width="40" height="40"/></svg></div>',
         expected: 'review',
       },
+      {
+        name: 'dark icon written in oklch()',
+        html: '<div style="background: #ffffff"><svg width="40" height="40" style="fill: oklch(0 0 0)"><rect width="40" height="40"/></svg></div>',
+        expected: 'pass',
+      },
+      {
+        name: 'faint translucent icon',
+        html: '<div style="background: #ffffff"><svg width="40" height="40" style="fill: rgba(0, 0, 0, 0.1)"><rect width="40" height="40"/></svg></div>',
+        expected: 'review',
+      },
     ],
   ],
   [
@@ -197,6 +207,18 @@ export const scenarios: Array<[Rule, RuleScenario[]]> = [
       {
         name: 'faint focus outline',
         html: '<div style="background: #ffffff"><button id="alvo" style="outline: 2px solid #eeeeee">Salvar</button></div>',
+        setup: focusTarget,
+        expected: 'review',
+      },
+      {
+        name: 'dark focus outline written in oklch()',
+        html: '<div style="background: #ffffff"><button id="alvo" style="outline: 2px solid oklch(0 0 0)">Salvar</button></div>',
+        setup: focusTarget,
+        expected: 'pass',
+      },
+      {
+        name: 'faint translucent focus outline',
+        html: '<div style="background: #ffffff"><button id="alvo" style="outline: 2px solid rgba(0, 0, 0, 0.1)">Salvar</button></div>',
         setup: focusTarget,
         expected: 'review',
       },

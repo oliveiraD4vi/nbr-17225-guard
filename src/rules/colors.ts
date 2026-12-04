@@ -5,18 +5,18 @@
 
 import { t } from '@/i18n'
 import type { Rule, Violation } from '@/types'
-import { getContrastRatio, getEffectiveBackgroundColor, rgbToHex } from '@/utils/color-contrast'
+import {
+  getColorOverBackground,
+  getContrastRatio,
+  getEffectiveBackgroundColor,
+  parseCssColor,
+  rgbToHex,
+} from '@/utils/color-contrast'
 import { createViolation } from '@/utils/violation-factory'
 import { isElementPerceptiblyVisible, isElementVisible } from '@/utils/visibility'
 
 function isTransparentColor(value: string): boolean {
-  const normalized = value.trim().toLowerCase()
-  return (
-    !normalized ||
-    normalized === 'transparent' ||
-    normalized === 'none' ||
-    /^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0\s*\)$/.test(normalized)
-  )
+  return (parseCssColor(value)?.alpha ?? 0) === 0
 }
 
 // Large text is 18pt, or 14pt when bold. Computed font sizes are in CSS pixels (1pt = 4/3px).
@@ -49,9 +49,10 @@ export const textContrastRule: Rule = {
       if (!parent || !isElementPerceptiblyVisible(parent) || seenParents.has(parent)) continue
       seenParents.add(parent)
 
-      const textColor = window.getComputedStyle(parent).color
       const bgColor = getEffectiveBackgroundColor(parent)
-      const textHex = rgbToHex(textColor)
+      const textHex = rgbToHex(
+        getColorOverBackground(window.getComputedStyle(parent).color, bgColor),
+      )
       const bgHex = rgbToHex(bgColor)
       const ratio = getContrastRatio(textHex, bgHex)
       const minRatio = isLargeText(window.getComputedStyle(parent)) ? 3 : 4.5
@@ -108,12 +109,19 @@ export const componentContrastRule: Rule = {
       const styles = window.getComputedStyle(el)
       const borderWidth = parseFloat(styles.borderWidth || '0')
       const borderColor = styles.borderColor
-      const bgColor = styles.backgroundColor
       const surroundingColor = getEffectiveBackgroundColor((el.parentElement as HTMLElement) || el)
 
-      if (borderWidth <= 0 || isTransparentColor(borderColor) || isTransparentColor(bgColor)) return
+      if (
+        borderWidth <= 0 ||
+        isTransparentColor(borderColor) ||
+        isTransparentColor(styles.backgroundColor)
+      ) {
+        return
+      }
 
-      const borderHex = rgbToHex(borderColor)
+      // The border is painted over the component's background, which may let the page show through.
+      const bgColor = getEffectiveBackgroundColor(el)
+      const borderHex = rgbToHex(getColorOverBackground(borderColor, bgColor))
       const bgHex = rgbToHex(bgColor)
       const surroundingHex = rgbToHex(surroundingColor)
       const internalRatio = getContrastRatio(borderHex, bgHex)
@@ -178,8 +186,9 @@ export const enhancedTextContrastRule: Rule = {
       seenParents.add(parent)
 
       const styles = window.getComputedStyle(parent)
-      const textHex = rgbToHex(styles.color)
-      const bgHex = rgbToHex(getEffectiveBackgroundColor(parent))
+      const bgColor = getEffectiveBackgroundColor(parent)
+      const textHex = rgbToHex(getColorOverBackground(styles.color, bgColor))
+      const bgHex = rgbToHex(bgColor)
       const ratio = getContrastRatio(textHex, bgHex)
       const largeText = isLargeText(styles)
       const minimumRatio = largeText ? 3 : 4.5
