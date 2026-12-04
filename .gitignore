@@ -26,3 +26,6 @@ dist-ssr
 # Vitest browser mode
 .vitest-attachments
 __screenshots__
+
+# Playwright
+test-results
