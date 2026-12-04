@@ -126,4 +126,11 @@ describe('ViolationsList', () => {
 
     expect(screen.queryAllByRole('button', { name: /collapsed|expanded/ })).toEqual([])
   })
+
+  it('reaches the list mode selector with one tab stop', () => {
+    render(<ControlledViolationsList violations={[createViolation()]} />)
+
+    const modes = screen.getByRole('radiogroup', { name: t('violations.listModeLabel') })
+    expect(modes.getAttribute('tabindex')).toBe('-1')
+  })
 })

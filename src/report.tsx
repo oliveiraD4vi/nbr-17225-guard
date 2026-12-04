@@ -428,6 +428,9 @@ export const ReportApp: React.FC = () => {
         {auditResult && (
           <Space className="report-actions">
             <Segmented
+              aria-label={t('report.modeLabel')}
+              // The radios inside already form one tab stop; the group itself would add a second one.
+              tabIndex={-1}
               options={[
                 { label: t('report.modeDetailed'), value: 'detailed' },
                 { label: t('report.modeSummary'), value: 'summary' },

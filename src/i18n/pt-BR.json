@@ -747,6 +747,7 @@
     "eyebrow": "Auditoria em nova aba",
     "modeDetailed": "Detalhado",
     "modeSummary": "Resumido",
+    "modeLabel": "Modo do relatório",
     "printDetailed": "Imprimir detalhado",
     "printSummary": "Imprimir resumo",
     "summaryTitle": "Resumo executivo da auditoria",

@@ -308,6 +308,13 @@ describe('printable report', () => {
     expect(screen.getByRole('button', { name: t('report.printDetailed') })).toBeTruthy()
   })
 
+  it('names the mode selector and reaches it with one tab stop', async () => {
+    openReport(audit)
+
+    const modes = await screen.findByRole('radiogroup', { name: t('report.modeLabel') })
+    expect(modes.getAttribute('tabindex')).toBe('-1')
+  })
+
   it('does not look for a snapshot without an id', async () => {
     openReport(audit, '')
 

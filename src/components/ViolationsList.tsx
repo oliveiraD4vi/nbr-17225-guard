@@ -2011,6 +2011,8 @@ export const ViolationsList: React.FC<ViolationsListProps> = React.memo(
         <Segmented
           className="violations-mode-segmented"
           aria-label={t('violations.listModeLabel')}
+          // The radios inside already form one tab stop; the group itself would add a second one.
+          tabIndex={-1}
           block
           options={modeOptions}
           value={effectiveSelectedListMode}
