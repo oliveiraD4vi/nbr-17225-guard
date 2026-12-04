@@ -1,3 +1,13 @@
+interface RgbaColor {
+  red: number
+  green: number
+  blue: number
+  alpha: number
+}
+
+const white: RgbaColor = { red: 255, green: 255, blue: 255, alpha: 1 }
+const transparent: RgbaColor = { red: 0, green: 0, blue: 0, alpha: 0 }
+
 /**
  * Calcula a razão de contraste WCAG entre duas cores
  */
@@ -24,77 +34,124 @@ export function getContrastRatio(hex1: string, hex2: string): number {
   return (lighter + 0.05) / (darker + 0.05)
 }
 
+let colorCanvasContext: CanvasRenderingContext2D | null = null
+const parsedColors = new Map<string, RgbaColor | null>()
+
 /**
- * Obtém a cor de fundo efetiva de um elemento
+ * Converts a color to sRGB by painting it. Chrome keeps oklch(), lab() and color() as written in
+ * computed styles, and painting is the one conversion the browser does for every syntax. A pixel
+ * holds alpha in steps of 1/255, so an alpha written as `/ <alpha>` is read from the value and the
+ * color is painted opaque.
+ */
+function parseColorThroughCanvas(value: string): RgbaColor | null {
+  colorCanvasContext ??= document
+    .createElement('canvas')
+    .getContext('2d', { willReadFrequently: true })
+  const context = colorCanvasContext
+  if (!context) return null
+
+  const alphaPattern = /\s*\/\s*([\d.]+)(%)?\s*\)$/
+  const alphaMatch = value.trim().match(alphaPattern)
+  const opaqueValue = alphaMatch ? value.trim().replace(alphaPattern, ')') : value
+
+  // An invalid value leaves fillStyle unchanged, so try it after two different known colors.
+  context.fillStyle = '#000000'
+  context.fillStyle = opaqueValue
+  const afterBlack = context.fillStyle
+  context.fillStyle = '#ffffff'
+  context.fillStyle = opaqueValue
+  if (context.fillStyle !== afterBlack) return null
+
+  context.clearRect(0, 0, 1, 1)
+  context.fillRect(0, 0, 1, 1)
+  const [red, green, blue, pixelAlpha] = context.getImageData(0, 0, 1, 1).data
+  const alpha = alphaMatch ? Number(alphaMatch[1]) / (alphaMatch[2] ? 100 : 1) : pixelAlpha / 255
+  return { red, green, blue, alpha }
+}
+
+/**
+ * Reads a CSS color in any syntax as sRGB. `rgb()` and `rgba()`, which is how Chrome serializes
+ * most computed colors, are read exactly; anything that is not a color returns null.
+ */
+export function parseCssColor(value: string): RgbaColor | null {
+  const normalized = value.trim().toLowerCase()
+  if (!normalized || normalized === 'none') return null
+  if (normalized === 'transparent') return transparent
+
+  const rgbMatch = normalized.match(
+    /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,/]\s*([\d.]+)(%)?)?\s*\)$/,
+  )
+  if (rgbMatch) {
+    const alpha = rgbMatch[4] === undefined ? 1 : Number(rgbMatch[4]) / (rgbMatch[5] ? 100 : 1)
+    return {
+      red: Number(rgbMatch[1]),
+      green: Number(rgbMatch[2]),
+      blue: Number(rgbMatch[3]),
+      alpha,
+    }
+  }
+
+  if (!parsedColors.has(normalized)) parsedColors.set(normalized, parseColorThroughCanvas(value))
+  return parsedColors.get(normalized) ?? null
+}
+
+/** Paints `top` over `bottom` (source-over) without rounding, so layers can be stacked. */
+function compositeOver(top: RgbaColor, bottom: RgbaColor): RgbaColor {
+  const alpha = top.alpha + bottom.alpha * (1 - top.alpha)
+  if (alpha === 0) return transparent
+
+  const channel = (topValue: number, bottomValue: number) =>
+    (topValue * top.alpha + bottomValue * bottom.alpha * (1 - top.alpha)) / alpha
+
+  return {
+    red: channel(top.red, bottom.red),
+    green: channel(top.green, bottom.green),
+    blue: channel(top.blue, bottom.blue),
+    alpha,
+  }
+}
+
+function formatRgb(color: RgbaColor): string {
+  return `rgb(${Math.round(color.red)}, ${Math.round(color.green)}, ${Math.round(color.blue)})`
+}
+
+/**
+ * Obtém a cor de fundo efetiva de um elemento: as camadas de fundo do elemento e dos ancestrais,
+ * da mais próxima para a mais distante, sobre o branco da tela.
  */
 export function getEffectiveBackgroundColor(element: HTMLElement): string {
-  const parseRgbColor = (color: string) => {
-    const match = color.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/)
-    if (!match) return null
+  let layers = transparent
 
-    return {
-      r: Number(match[1]),
-      g: Number(match[2]),
-      b: Number(match[3]),
-      a: match[4] === undefined ? 1 : Number(match[4]),
-    }
+  for (let current: HTMLElement | null = element; current; current = current.parentElement) {
+    const background = parseCssColor(window.getComputedStyle(current).backgroundColor)
+    if (background && background.alpha > 0) layers = compositeOver(layers, background)
+    if (layers.alpha >= 1) break
   }
 
-  const blend = (
-    foreground: { r: number; g: number; b: number; a: number },
-    background: { r: number; g: number; b: number; a: number },
-  ) => {
-    const alpha = foreground.a + background.a * (1 - foreground.a)
-    if (alpha === 0) return { r: 255, g: 255, b: 255, a: 1 }
+  return formatRgb(compositeOver(layers, white))
+}
 
-    return {
-      r: Math.round(
-        (foreground.r * foreground.a + background.r * background.a * (1 - foreground.a)) / alpha,
-      ),
-      g: Math.round(
-        (foreground.g * foreground.a + background.g * background.a * (1 - foreground.a)) / alpha,
-      ),
-      b: Math.round(
-        (foreground.b * foreground.a + background.b * background.a * (1 - foreground.a)) / alpha,
-      ),
-      a: alpha,
-    }
-  }
-
-  let el: HTMLElement | null = element
-  let effectiveColor = { r: 255, g: 255, b: 255, a: 1 }
-
-  while (el) {
-    const bgColor = window.getComputedStyle(el).backgroundColor
-    const parsedColor = parseRgbColor(bgColor)
-    if (parsedColor && parsedColor.a > 0) {
-      effectiveColor = blend(parsedColor, effectiveColor)
-      if (effectiveColor.a >= 1) break
-    }
-    el = el.parentElement
-  }
-
-  return `rgb(${effectiveColor.r}, ${effectiveColor.g}, ${effectiveColor.b})`
+/**
+ * The color a person sees when a translucent text, border, paint or outline color is painted on
+ * `background`.
+ */
+export function getColorOverBackground(color: string, background: string): string {
+  const foreground = parseCssColor(color) ?? transparent
+  const backdrop = compositeOver(parseCssColor(background) ?? white, white)
+  return formatRgb(compositeOver(foreground, backdrop))
 }
 
 /**
  * Converte RGB para HEX
  */
 export function rgbToHex(rgb: string): string {
-  const match = rgb.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/)
-  if (!match) return '#ffffff'
-
-  const r = parseInt(match[1])
-  const g = parseInt(match[2])
-  const b = parseInt(match[3])
+  const color = parseCssColor(rgb)
+  if (!color) return '#ffffff'
 
   return (
     '#' +
-    [r, g, b]
-      .map((x) => {
-        const hex = x.toString(16)
-        return hex.length === 1 ? `0${hex}` : hex
-      })
+    [color.red, color.green, color.blue]
+      .map((value) => Math.round(value).toString(16).padStart(2, '0'))
       .join('')
   )
 }
