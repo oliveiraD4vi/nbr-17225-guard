@@ -4,6 +4,15 @@ Todas as mudanças relevantes deste projeto devem ser registradas neste arquivo.
 
 O formato segue, de forma simples, a ideia de "Keep a Changelog" e versionamento semântico quando aplicável.
 
+## [2.0.6](https://github.com/oliveiraD4vi/nbr-17225-guard/compare/v2.0.5...v2.0.6) (2026-12-04)
+
+
+### Fixed
+
+* **regras:** mede borda e contorno de foco sobre o fundo onde são desenhados ([f1966ed](https://github.com/oliveiraD4vi/nbr-17225-guard/commit/f1966eded4d2d3a5d7df75c68ddc6c1f7c47f1ea))
+* **regras:** mede cada lado da borda e alinha a prévia do contorno de foco ([64e323a](https://github.com/oliveiraD4vi/nbr-17225-guard/commit/64e323ae7fb1e90c36079b772146522a6ec39489))
+* **regras:** mede contraste com cores modernas e translúcidas ([60ad002](https://github.com/oliveiraD4vi/nbr-17225-guard/commit/60ad00264c1fe9ed984da15d10d2fe703c4a440a))
+
 ## [2.0.5](https://github.com/oliveiraD4vi/nbr-17225-guard/compare/v2.0.4...v2.0.5) (2026-12-02)
 
 
