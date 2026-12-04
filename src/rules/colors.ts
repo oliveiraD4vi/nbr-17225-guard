@@ -41,6 +41,7 @@ function measureBorderSide(
   const color = styles.getPropertyValue(`border-${side}-color`)
   if (width <= 0 || isTransparentColor(color)) return null
 
+  // Chromium computes one clip value per background layer, so the last value is the last layer's.
   const backgroundClip = styles.backgroundClip.split(',').at(-1)?.trim()
   const padding = parseFloat(styles.getPropertyValue(`padding-${side}`))
   const backgroundUnderBorder = backgroundClip === 'border-box'
