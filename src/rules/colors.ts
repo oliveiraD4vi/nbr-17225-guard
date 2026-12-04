@@ -119,9 +119,12 @@ export const componentContrastRule: Rule = {
         return
       }
 
-      // The border is painted over the component's background, which may let the page show through.
       const bgColor = getEffectiveBackgroundColor(el)
-      const borderHex = rgbToHex(getColorOverBackground(borderColor, bgColor))
+      // The background color follows the clip of the last background layer. Clipped to the padding
+      // or content box, it leaves the surrounding page under the border.
+      const backgroundClip = styles.backgroundClip.split(',').at(-1)?.trim()
+      const colorUnderBorder = backgroundClip === 'border-box' ? bgColor : surroundingColor
+      const borderHex = rgbToHex(getColorOverBackground(borderColor, colorUnderBorder))
       const bgHex = rgbToHex(bgColor)
       const surroundingHex = rgbToHex(surroundingColor)
       const internalRatio = getContrastRatio(borderHex, bgHex)
