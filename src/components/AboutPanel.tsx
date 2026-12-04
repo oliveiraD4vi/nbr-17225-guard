@@ -79,7 +79,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = React.memo(
         <div className="about-links-grid" aria-label={t('popup.about.links.label')}>
           <Button
             href={PROJECT_PAGE_URL}
-            icon={<GlobalOutlined />}
+            icon={<GlobalOutlined aria-hidden="true" />}
             rel="noreferrer"
             target="_blank"
           >
@@ -87,7 +87,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = React.memo(
           </Button>
           <Button
             href={PROJECT_RULES_URL}
-            icon={<FileSearchOutlined />}
+            icon={<FileSearchOutlined aria-hidden="true" />}
             rel="noreferrer"
             target="_blank"
           >
@@ -95,7 +95,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = React.memo(
           </Button>
           <Button
             href={PROJECT_PRIVACY_URL}
-            icon={<SafetyCertificateOutlined />}
+            icon={<SafetyCertificateOutlined aria-hidden="true" />}
             rel="noreferrer"
             target="_blank"
           >
@@ -103,7 +103,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = React.memo(
           </Button>
           <Button
             href={EXTENSION_PUBLIC_REPOSITORY_URL}
-            icon={<GithubOutlined />}
+            icon={<GithubOutlined aria-hidden="true" />}
             rel="noreferrer"
             target="_blank"
           >
@@ -113,17 +113,17 @@ export const AboutPanel: React.FC<AboutPanelProps> = React.memo(
       </div>
       <Space className="about-actions">
         {hasAudit && (
-          <Button icon={<ArrowLeftOutlined />} onClick={onBack}>
+          <Button icon={<ArrowLeftOutlined aria-hidden="true" />} onClick={onBack}>
             {t('popup.about.backToAudit')}
           </Button>
         )}
-        <Button icon={<UploadOutlined />} onClick={onImport}>
+        <Button icon={<UploadOutlined aria-hidden="true" />} onClick={onImport}>
           {t('shared.actions.importJson')}
         </Button>
         <Button
           type="primary"
           size="large"
-          icon={<PlayCircleOutlined />}
+          icon={<PlayCircleOutlined aria-hidden="true" />}
           onClick={onStart}
           loading={loading}
         >

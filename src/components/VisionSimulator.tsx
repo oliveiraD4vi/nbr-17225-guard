@@ -54,7 +54,13 @@ export const VisionSimulator: React.FC<VisionSimulatorProps> = React.memo(({ onF
         <Tooltip title={t('vision.toggleTooltip')}>
           <Button
             type={isActive ? 'primary' : 'default'}
-            icon={isActive ? <EyeOutlined /> : <EyeInvisibleOutlined />}
+            icon={
+              isActive ? (
+                <EyeOutlined aria-hidden="true" />
+              ) : (
+                <EyeInvisibleOutlined aria-hidden="true" />
+              )
+            }
             onClick={toggleSimulation}
             block
           >

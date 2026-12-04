@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ConfigProvider } from 'antd'
-import ptBR from 'antd/locale/pt_BR'
+import ptBR from 'antd/es/locale/pt_BR'
 import type { FC } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { t } from '@/i18n'
@@ -256,16 +256,14 @@ describe('printable report', () => {
       .getByRole('heading', { level: 3, name: 'Cabeçalhos de tabela' })
       .closest('article') as HTMLElement
     expect(tableRule.textContent).toContain(`2 ${t('report.summaryOccurrences')}`)
-    expect(screen.getByRole('button', { name: new RegExp(t('report.printSummary')) })).toBeTruthy()
+    expect(screen.getByRole('button', { name: t('report.printSummary') })).toBeTruthy()
   })
 
   it('prints the mode on screen', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined)
     openReport(audit)
 
-    await userEvent.click(
-      await screen.findByRole('button', { name: new RegExp(t('report.printDetailed')) }),
-    )
+    await userEvent.click(await screen.findByRole('button', { name: t('report.printDetailed') }))
 
     expect(print).toHaveBeenCalledOnce()
   })
@@ -274,9 +272,47 @@ describe('printable report', () => {
     openReport(null)
 
     expect(await screen.findByText(t('report.empty'))).toBeTruthy()
+    expect(screen.queryByRole('button', { name: t('shared.actions.exportJson') })).toBeNull()
+  })
+
+  it('labels a pending review candidate as the panel does', async () => {
+    openReport(audit)
+
+    const candidate = (
+      await screen.findByRole('heading', {
+        level: 4,
+        name: 'Elemento com aparência de botão sem semântica de botão.',
+      })
+    ).closest('article') as HTMLElement
+    expect(within(candidate).getByText(t('shared.findings.needsConfirmation'))).toBeTruthy()
+    expect(within(candidate).queryByText(t('shared.findings.automaticOpen'))).toBeNull()
+  })
+
+  it('names the ignore reason in both modes', async () => {
+    openReport(audit)
+
+    expect(await screen.findByText(t('violations.ignoreReasons.outOfScope'))).toBeTruthy()
+    await userEvent.click(screen.getByText(t('report.modeSummary')))
     expect(
-      screen.queryByRole('button', { name: new RegExp(t('shared.actions.exportJson')) }),
-    ).toBeNull()
+      screen.getByText(
+        `${t('violations.ignoreSummaryTitle')}: ${t('violations.ignoreReasons.outOfScope')} — Widget de terceiros.`,
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByText(/out_of_scope/)).toBeNull()
+  })
+
+  it('names its buttons with their text alone', async () => {
+    openReport(audit)
+
+    expect(await screen.findByRole('button', { name: t('shared.actions.exportJson') })).toBeTruthy()
+    expect(screen.getByRole('button', { name: t('report.printDetailed') })).toBeTruthy()
+  })
+
+  it('names the mode selector and reaches it with one tab stop', async () => {
+    openReport(audit)
+
+    const modes = await screen.findByRole('radiogroup', { name: t('report.modeLabel') })
+    expect(modes.getAttribute('tabindex')).toBe('-1')
   })
 
   it('does not look for a snapshot without an id', async () => {
@@ -292,7 +328,7 @@ describe('JSON export from the report', () => {
     openReport(audit)
 
     await userEvent.click(
-      await screen.findByRole('button', { name: new RegExp(t('shared.actions.exportJson')) }),
+      await screen.findByRole('button', { name: t('shared.actions.exportJson') }),
     )
     const exported = (await readDownload()) as {
       schemaVersion: number
@@ -329,9 +365,7 @@ describe('JSON export from the report', () => {
     openReport(audit)
 
     await userEvent.click(await screen.findByText(t('report.modeSummary')))
-    await userEvent.click(
-      screen.getByRole('button', { name: new RegExp(t('shared.actions.exportJson')) }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: t('shared.actions.exportJson') }))
     const exported = (await readDownload()) as {
       title: string
       counts: Record<string, number>

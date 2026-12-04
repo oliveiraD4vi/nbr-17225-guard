@@ -72,6 +72,20 @@ for (const viewport of viewports) {
   })
 }
 
+// Ant Design's own texts, such as the close button's name, come from the locale given to
+// ConfigProvider. Only the built extension shows whether that locale arrives.
+test('diálogos do painel usam os textos do Ant Design em português', async () => {
+  const page = await extension.context.newPage()
+  await openPopulatedPanel(page, extension.extensionId)
+
+  await page.getByRole('tab', { name: panelTabs[2] }).click()
+  await page.getByRole('button', { name: 'Excluir' }).first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('button', { name: 'Fechar' })).toBeVisible()
+
+  await page.close()
+})
+
 test('abas do painel são alcançadas e trocadas pelo teclado', async () => {
   const page = await extension.context.newPage()
   await openPopulatedPanel(page, extension.extensionId)

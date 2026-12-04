@@ -227,28 +227,28 @@ function getComparisonTrend(summary: ReturnType<typeof compareAuditResults> | nu
 
   if (summary.technicalTrend === 'improvement') {
     return {
-      icon: <RiseOutlined />,
+      icon: <RiseOutlined aria-hidden="true" />,
       label: t('popup.history.technicalImprovement'),
       color: 'green' as const,
     }
   }
   if (summary.technicalTrend === 'regression') {
     return {
-      icon: <FallOutlined />,
+      icon: <FallOutlined aria-hidden="true" />,
       label: t('popup.history.technicalRegression'),
       color: 'red' as const,
     }
   }
   if (summary.technicalTrend === 'mixed') {
     return {
-      icon: <SwapOutlined />,
+      icon: <SwapOutlined aria-hidden="true" />,
       label: t('popup.history.technicalMixed'),
       color: 'gold' as const,
     }
   }
 
   return {
-    icon: <MinusOutlined />,
+    icon: <MinusOutlined aria-hidden="true" />,
     label: t('popup.history.technicalUnchanged'),
     color: 'default' as const,
   }
@@ -1779,7 +1779,7 @@ export const AuditWorkspaceApp: React.FC<AuditWorkspaceAppProps> = ({ targetTab 
       {
         key: 'rerun',
         label: t('shared.actions.rerun'),
-        icon: <ReloadOutlined />,
+        icon: <ReloadOutlined aria-hidden="true" />,
         onClick: handleRunAudit,
         loading: isAuditing,
         disabled: !canRerunViewedAudit,
@@ -1787,21 +1787,21 @@ export const AuditWorkspaceApp: React.FC<AuditWorkspaceAppProps> = ({ targetTab 
       {
         key: 'highlight',
         label: t('shared.actions.highlightAll'),
-        icon: <EyeOutlined />,
+        icon: <EyeOutlined aria-hidden="true" />,
         onClick: handleHighlightAll,
         disabled: isHistoricalView,
       },
       {
         key: 'priority',
         label: t('shared.actions.nextPriority'),
-        icon: <FlagOutlined />,
+        icon: <FlagOutlined aria-hidden="true" />,
         onClick: handleNextPriorityIssue,
         disabled: isHistoricalView,
       },
       {
         key: 'clear-highlight',
         label: t('shared.actions.clearHighlights'),
-        icon: <StopOutlined />,
+        icon: <StopOutlined aria-hidden="true" />,
         onClick: () => {
           void clearHighlightsOnPage(true)
         },
@@ -1810,19 +1810,19 @@ export const AuditWorkspaceApp: React.FC<AuditWorkspaceAppProps> = ({ targetTab 
       {
         key: 'csv',
         label: t('shared.actions.exportCsv'),
-        icon: <DownloadOutlined />,
+        icon: <DownloadOutlined aria-hidden="true" />,
         onClick: handleExportCSV,
       },
       {
         key: 'json',
         label: t('shared.actions.exportJson'),
-        icon: <DownloadOutlined />,
+        icon: <DownloadOutlined aria-hidden="true" />,
         onClick: handleExportJSON,
       },
       {
         key: 'report',
         label: t('shared.actions.openReport'),
-        icon: <FileTextOutlined />,
+        icon: <FileTextOutlined aria-hidden="true" />,
         onClick: handleOpenReport,
         type: 'primary' as const,
       },
@@ -1991,11 +1991,17 @@ export const AuditWorkspaceApp: React.FC<AuditWorkspaceAppProps> = ({ targetTab 
 
           <Space>
             {canReturnFromAbout ? (
-              <Button icon={<ArrowLeftOutlined />} onClick={() => setShowAboutView(false)}>
+              <Button
+                icon={<ArrowLeftOutlined aria-hidden="true" />}
+                onClick={() => setShowAboutView(false)}
+              >
                 {t('shared.actions.back')}
               </Button>
             ) : canOpenAbout ? (
-              <Button icon={<InfoCircleOutlined />} onClick={() => setShowAboutView(true)}>
+              <Button
+                icon={<InfoCircleOutlined aria-hidden="true" />}
+                onClick={() => setShowAboutView(true)}
+              >
                 {t('shared.actions.about')}
               </Button>
             ) : null}
@@ -2039,7 +2045,7 @@ export const AuditWorkspaceApp: React.FC<AuditWorkspaceAppProps> = ({ targetTab 
                         : t('shared.labels.auditedAt')}
                     </span>
                     <strong>
-                      <ClockCircleOutlined />{' '}
+                      <ClockCircleOutlined aria-hidden="true" />{' '}
                       {new Date(displayedAuditResult.timestamp).toLocaleString('pt-BR')}
                     </strong>
                   </span>
@@ -2053,7 +2059,7 @@ export const AuditWorkspaceApp: React.FC<AuditWorkspaceAppProps> = ({ targetTab 
                     <Button
                       type="text"
                       size="small"
-                      icon={<CopyOutlined />}
+                      icon={<CopyOutlined aria-hidden="true" />}
                       aria-label={t('shared.actions.copyUrl')}
                       onClick={() => {
                         void handleCopyAuditUrl()
@@ -2068,7 +2074,11 @@ export const AuditWorkspaceApp: React.FC<AuditWorkspaceAppProps> = ({ targetTab 
                     onClick={handleAuditMetaToggle}
                   >
                     <span className="audit-meta-toggle-icon" aria-hidden="true">
-                      {isAuditMetaCollapsed ? <DownOutlined /> : <UpOutlined />}
+                      {isAuditMetaCollapsed ? (
+                        <DownOutlined aria-hidden="true" />
+                      ) : (
+                        <UpOutlined aria-hidden="true" />
+                      )}
                     </span>
                   </button>
                 </div>
@@ -2239,7 +2249,7 @@ export const AuditWorkspaceApp: React.FC<AuditWorkspaceAppProps> = ({ targetTab 
                       ref={visionCloseButtonRef}
                       type="text"
                       size="small"
-                      icon={<CloseOutlined />}
+                      icon={<CloseOutlined aria-hidden="true" />}
                       aria-label={t('shared.actions.close')}
                       onClick={closeVisionSimulator}
                     />
@@ -2256,7 +2266,7 @@ export const AuditWorkspaceApp: React.FC<AuditWorkspaceAppProps> = ({ targetTab 
                     className="manual-finding-floating-button"
                     type="default"
                     shape="circle"
-                    icon={<PlusOutlined />}
+                    icon={<PlusOutlined aria-hidden="true" />}
                     aria-label={t('shared.actions.createManualFinding')}
                     disabled={isHistoricalView}
                     onClick={() => {
@@ -2270,7 +2280,7 @@ export const AuditWorkspaceApp: React.FC<AuditWorkspaceAppProps> = ({ targetTab 
                     className="vision-floating-button"
                     type={isVisionSimulatorOpen ? 'default' : 'primary'}
                     shape="circle"
-                    icon={<EyeOutlined />}
+                    icon={<EyeOutlined aria-hidden="true" />}
                     aria-label={t('vision.openFloatingPanel')}
                     aria-controls="vision-simulator-panel"
                     aria-expanded={isVisionSimulatorOpen}

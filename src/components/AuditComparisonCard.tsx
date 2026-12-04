@@ -1,6 +1,6 @@
 import React from 'react'
 import { Alert, Button, Collapse, Select, Space, Tag } from 'antd'
-import { DownloadOutlined } from '@ant-design/icons'
+import { DownloadOutlined, RightOutlined } from '@ant-design/icons'
 import { t } from '@/i18n'
 import type { AuditHistoryEntry, IgnoreReason, Violation } from '@/types'
 import type {
@@ -9,6 +9,7 @@ import type {
   AuditReviewChangeField,
   AuditStateChange,
 } from '@/utils/audit-comparison'
+import { getIgnoreReasonLabel } from '@/utils/finding-labels'
 
 export interface ComparisonTrend {
   icon: React.ReactNode
@@ -52,16 +53,8 @@ function getFindingStatusLabel(status: Violation['findingStatus']): string {
   return t('popup.history.comparisonStatusOpen')
 }
 
-function getIgnoreReasonLabel(reason?: IgnoreReason): string {
-  if (!reason) return t('popup.history.comparisonEmptyValue')
-  const labels: Record<IgnoreReason, string> = {
-    false_positive: t('violations.ignoreReasons.falsePositive'),
-    out_of_scope: t('violations.ignoreReasons.outOfScope'),
-    accepted_risk: t('violations.ignoreReasons.acceptedRisk'),
-    duplicate: t('violations.ignoreReasons.duplicate'),
-    other: t('violations.ignoreReasons.other'),
-  }
-  return labels[reason]
+function getIgnoreReasonChangeLabel(reason?: IgnoreReason): string {
+  return reason ? getIgnoreReasonLabel(reason) : t('popup.history.comparisonEmptyValue')
 }
 
 function getTriageChangeLabel(change: AuditStateChange): string {
@@ -136,8 +129,8 @@ function ComparisonTriageList({ changes }: { changes: AuditStateChange[] }) {
             <div className="history-comparison-value-grid">
               <span>
                 {t('popup.history.comparisonReasonTransition', {
-                  from: getIgnoreReasonLabel(change.baseline.ignoreReason),
-                  to: getIgnoreReasonLabel(change.target.ignoreReason),
+                  from: getIgnoreReasonChangeLabel(change.baseline.ignoreReason),
+                  to: getIgnoreReasonChangeLabel(change.target.ignoreReason),
                 })}
               </span>
               <span>
@@ -241,7 +234,7 @@ export function AuditComparisonCard({
           )}
           <Button
             size="small"
-            icon={<DownloadOutlined />}
+            icon={<DownloadOutlined aria-hidden="true" />}
             onClick={onExportMarkdown}
             disabled={!summary}
           >
@@ -249,7 +242,7 @@ export function AuditComparisonCard({
           </Button>
           <Button
             size="small"
-            icon={<DownloadOutlined />}
+            icon={<DownloadOutlined aria-hidden="true" />}
             onClick={onExportJson}
             disabled={!summary}
           >
@@ -257,7 +250,7 @@ export function AuditComparisonCard({
           </Button>
           <Button
             size="small"
-            icon={<DownloadOutlined />}
+            icon={<DownloadOutlined aria-hidden="true" />}
             onClick={onExportCsv}
             disabled={!summary}
           >
@@ -332,6 +325,11 @@ export function AuditComparisonCard({
 
           <Collapse
             className="history-comparison-details"
+            // Ant Design names its arrow "collapsed" or "expanded" in English; aria-expanded on the header
+            // already gives the state.
+            expandIcon={({ isActive }) => (
+              <RightOutlined aria-hidden="true" rotate={isActive ? 90 : undefined} />
+            )}
             items={[
               {
                 key: 'new',

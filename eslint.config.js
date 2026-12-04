@@ -23,6 +23,31 @@ export default defineConfig([
     rules: {
       // The extension runs inside users' pages: only warnings and errors belong in their console.
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      // Ant Design icons name themselves in English (role="img", aria-label="download"), and that
+      // name joins the name of the button around them. The visible text, or the aria-label of an
+      // icon-only button, names the control.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "JSXOpeningElement[name.name=/(Outlined|Filled|TwoTone)$/]:not(:has(JSXAttribute[name.name='aria-hidden']))",
+          message:
+            'Ant Design icons need aria-hidden="true"; name icon-only controls with aria-label.',
+        },
+      ],
+      // antd/locale/* is CommonJS: the build hands ConfigProvider { default: locale }, and Ant
+      // Design falls back to English. The ES module export is the locale itself.
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['antd/locale/*', 'antd/lib/*'],
+              message: 'Import Ant Design locales from antd/es/locale/*.',
+            },
+          ],
+        },
+      ],
     },
   },
   {

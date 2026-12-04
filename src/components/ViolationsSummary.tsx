@@ -84,20 +84,20 @@ export const ViolationsSummary: React.FC<ViolationsSummaryProps> = React.memo(
       result.errors > 0
         ? {
             tone: 'error',
-            icon: <WarningOutlined />,
+            icon: <WarningOutlined aria-hidden="true" />,
             title: t('summary.nextStepRequirementsTitle'),
             description: t('summary.nextStepRequirementsDescription'),
           }
         : result.warnings > 0
           ? {
               tone: 'warning',
-              icon: <WarningOutlined />,
+              icon: <WarningOutlined aria-hidden="true" />,
               title: t('summary.nextStepRecommendationsTitle'),
               description: t('summary.nextStepRecommendationsDescription'),
             }
           : {
               tone: 'success',
-              icon: <CheckCircleOutlined />,
+              icon: <CheckCircleOutlined aria-hidden="true" />,
               title: t('summary.nextStepClearTitle'),
               description: t('summary.nextStepClearDescription'),
             }
@@ -105,13 +105,13 @@ export const ViolationsSummary: React.FC<ViolationsSummaryProps> = React.memo(
     const downloadItems = [
       {
         key: 'full',
-        icon: <DownloadOutlined />,
+        icon: <DownloadOutlined aria-hidden="true" />,
         label: t('summary.downloadFullJson'),
         onClick: onDownloadFullReport,
       },
       {
         key: 'summary',
-        icon: <FileTextOutlined />,
+        icon: <FileTextOutlined aria-hidden="true" />,
         label: t('summary.downloadSummaryJson'),
         onClick: onDownloadSummary,
       },
@@ -210,13 +210,13 @@ export const ViolationsSummary: React.FC<ViolationsSummaryProps> = React.memo(
             <Space className="summary-actions" size="small">
               {downloadItems.length > 0 && (
                 <Dropdown menu={{ items: downloadItems }} trigger={['click']}>
-                  <Button icon={<DownloadOutlined />}>
-                    {t('shared.actions.download')} <DownOutlined />
+                  <Button icon={<DownloadOutlined aria-hidden="true" />}>
+                    {t('shared.actions.download')} <DownOutlined aria-hidden="true" />
                   </Button>
                 </Dropdown>
               )}
               {onRerunAudit && (
-                <Button icon={<ReloadOutlined />} onClick={onRerunAudit}>
+                <Button icon={<ReloadOutlined aria-hidden="true" />} onClick={onRerunAudit}>
                   {t('shared.actions.rerun')}
                 </Button>
               )}
@@ -230,7 +230,7 @@ export const ViolationsSummary: React.FC<ViolationsSummaryProps> = React.memo(
                 <Button
                   className="summary-score-link"
                   href={PROJECT_SCORE_URL}
-                  icon={<InfoCircleOutlined />}
+                  icon={<InfoCircleOutlined aria-hidden="true" />}
                   rel="noreferrer"
                   size="small"
                   target="_blank"
@@ -295,7 +295,11 @@ export const ViolationsSummary: React.FC<ViolationsSummaryProps> = React.memo(
                 <strong>{t('summary.scorePanelTitle')}</strong>
                 <small>{t('summary.scorePanelCollapsedDescription')}</small>
               </span>
-              {isScorePanelOpen ? <UpOutlined /> : <DownOutlined />}
+              {isScorePanelOpen ? (
+                <UpOutlined aria-hidden="true" />
+              ) : (
+                <DownOutlined aria-hidden="true" />
+              )}
             </button>
             {isScorePanelOpen && (
               <div className="summary-score-panel-content">
@@ -339,6 +343,7 @@ export const ViolationsSummary: React.FC<ViolationsSummaryProps> = React.memo(
           {!hasViolations && (
             <div className="success-message">
               <CheckCircleOutlined
+                aria-hidden="true"
                 style={{ fontSize: '2.5rem', color: 'var(--guard-color-success-text)' }}
               />
               <p>{t('summary.success')}</p>

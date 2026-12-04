@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { Button, ConfigProvider, Empty, Layout, Segmented, Space, Tag } from 'antd'
 import { DownloadOutlined, PrinterOutlined } from '@ant-design/icons'
-import ptBR from 'antd/locale/pt_BR'
+import ptBR from 'antd/es/locale/pt_BR'
 import { ReportSkeleton } from './components/LoadingSkeletons'
 import { t, type TextKey } from './i18n'
 import { isNormativeRequirement } from './normative'
@@ -10,6 +10,7 @@ import type { AuditResult, Violation } from './types'
 import { buildAuditSummaryJson, buildExportableAuditResult } from './utils/audit-export'
 import { getAuditScoreData } from './utils/audit-score'
 import { isIgnoredFinding, normalizeViolationFindingState } from './utils/audit-triage'
+import { getFindingLabel, getIgnoreReasonLabel } from './utils/finding-labels'
 import { getReportSnapshot } from './utils/report-snapshots'
 import { APP_VERSION_LABEL } from './version'
 import { createGuardAntTheme } from './theme/antd'
@@ -67,14 +68,6 @@ function groupByRule(violations: Violation[]): Array<{ key: string; violations: 
     key,
     violations: groupViolations,
   }))
-}
-
-function getFindingLabel(violation: Violation): string {
-  if (violation.findingStatus === 'ignored') return t('shared.findings.ignored')
-  if (violation.findingStatus === 'confirmed') return t('shared.findings.confirmed')
-  return violation.findingOrigin === 'manual'
-    ? t('shared.findings.manualOpen')
-    : t('shared.findings.automaticOpen')
 }
 
 function getAlternativeTextSourceLabel(
@@ -206,7 +199,7 @@ const ViolationReportItem: React.FC<{ violation: Violation }> = ({ violation }) 
     {violation.ignoreReason && (
       <section className="report-callout">
         <strong>{t('violations.ignoreSummaryTitle')}</strong>
-        <p>{violation.ignoreReason}</p>
+        <p>{getIgnoreReasonLabel(violation.ignoreReason)}</p>
         {violation.ignoreNote && <p>{violation.ignoreNote}</p>}
       </section>
     )}
@@ -273,7 +266,7 @@ const SummaryViolationItem: React.FC<{ violation: Violation }> = ({ violation })
         )}
         {violation.ignoreReason && (
           <li>
-            {t('violations.ignoreSummaryTitle')}: {violation.ignoreReason}
+            {t('violations.ignoreSummaryTitle')}: {getIgnoreReasonLabel(violation.ignoreReason)}
             {violation.ignoreNote ? ` — ${violation.ignoreNote}` : ''}
           </li>
         )}
@@ -435,6 +428,9 @@ export const ReportApp: React.FC = () => {
         {auditResult && (
           <Space className="report-actions">
             <Segmented
+              aria-label={t('report.modeLabel')}
+              // The radios inside already form one tab stop; the group itself would add a second one.
+              tabIndex={-1}
               options={[
                 { label: t('report.modeDetailed'), value: 'detailed' },
                 { label: t('report.modeSummary'), value: 'summary' },
@@ -444,7 +440,7 @@ export const ReportApp: React.FC = () => {
             />
 
             <Button
-              icon={<DownloadOutlined />}
+              icon={<DownloadOutlined aria-hidden="true" />}
               onClick={
                 reportMode === 'summary'
                   ? () => downloadSummaryJson(auditResult)
@@ -454,7 +450,11 @@ export const ReportApp: React.FC = () => {
               {t('shared.actions.exportJson')}
             </Button>
 
-            <Button type="primary" icon={<PrinterOutlined />} onClick={() => window.print()}>
+            <Button
+              type="primary"
+              icon={<PrinterOutlined aria-hidden="true" />}
+              onClick={() => window.print()}
+            >
               {reportMode === 'summary' ? t('report.printSummary') : t('report.printDetailed')}
             </Button>
           </Space>

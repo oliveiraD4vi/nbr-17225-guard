@@ -119,7 +119,7 @@ function HistoryListSection({
                     <Button
                       key="download-button"
                       size="small"
-                      icon={<DownloadOutlined />}
+                      icon={<DownloadOutlined aria-hidden="true" />}
                       onClick={(event) => event.stopPropagation()}
                     >
                       {t('shared.actions.download')}
@@ -129,7 +129,7 @@ function HistoryListSection({
                     key="view"
                     type={entry.id === selectedHistoryId ? 'primary' : 'default'}
                     size="small"
-                    icon={<HistoryOutlined />}
+                    icon={<HistoryOutlined aria-hidden="true" />}
                     disabled={
                       showCurrentMarkers && entry.id === selectedHistoryId && !auditResultId
                     }
@@ -147,7 +147,7 @@ function HistoryListSection({
                     key="delete"
                     danger
                     size="small"
-                    icon={<DeleteOutlined />}
+                    icon={<DeleteOutlined aria-hidden="true" />}
                     onClick={() => onDeleteHistoryEntry(entry)}
                   >
                     {t('shared.actions.delete')}
@@ -155,7 +155,7 @@ function HistoryListSection({
                 ]}
               >
                 <List.Item.Meta
-                  avatar={<FileSearchOutlined />}
+                  avatar={<FileSearchOutlined aria-hidden="true" />}
                   title={
                     <div className="history-item-title">
                       <span>{entry.pageTitle || activeTabTitle || entry.url}</span>
@@ -259,7 +259,7 @@ export const HistoryTabPanel: React.FC<HistoryTabPanelProps> = React.memo(
             <strong>{t('popup.history.importTitle')}</strong>
             <p>{t('popup.history.importDescription')}</p>
           </div>
-          <Button icon={<UploadOutlined />} onClick={onImportJson}>
+          <Button icon={<UploadOutlined aria-hidden="true" />} onClick={onImportJson}>
             {t('shared.actions.importJson')}
           </Button>
         </div>
